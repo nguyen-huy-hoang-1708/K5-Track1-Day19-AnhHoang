@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype Lab 19 · Phương án C</title>
+<!--
+  OPTION C — Trợ lý tự phát hiện và đề xuất
+  Người phụ trách: Trương Anh Đức (2A202604096)
+
+  Trang độc lập, tự chứa: màn hình bắt đầu (chọn người thử / thứ tự luân phiên), hộp thư 3 nhóm,
+  tương tác C, "Việc của tôi", reset và cột ghi chú điều phối (?ghichu=1 hoặc Ctrl/Cmd + Shift + G).
+  - Chạy cả 3 phương án: chọn "Người thử 1/2/3". Tới lượt A hoặc B, trang chuyển sang option-a.html / option-b.html
+    (mang theo người thử, thứ tự, kết quả, nhật ký trong đường dẫn, sau #k5=). Quy ước chung: prototype/yeu-cau-format-option.md.
+  - Chỉ thử C: bấm "Chỉ thử Phương án C".
+
+  GIỮ ĐÚNG 70% DÙNG CHUNG: CHATS / MSGS / GD_MSGS / PT_MSGS / TRUTH / ITEMS là dữ liệu chung của nhóm (du-lieu-mau.md).
+  Không tự thêm hay sửa tin ở đây. Nếu nhóm sửa dữ liệu thì sửa đồng thời du-lieu-mau.md và cả option-a/b/c.html.
+-->
+<style>
+  :root{
+    --bg:#eef0f3; --panel:#fff; --ink:#1d2330; --muted:#6b7280; --line:#e3e6eb;
+    --accent:#2563eb; --accent-soft:#e8f0fe; --me:#d6e9ff; --warn:#b45309; --warn-soft:#fef3c7;
+    --ok:#15803d; --ok-soft:#dcfce7; --bad:#b91c1c; --bad-soft:#fee2e2; --hl:#fff3a3;
+    --brand:#1a6dff; --chatbg:#e4e9ef;
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:14px}
+  button{font:inherit;cursor:pointer}
+  .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;align-items:flex-start;padding:16px}
+  .stage{width:420px;flex:none}
+  .taskbar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;line-height:1.45}
+  .taskbar .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .taskbar b.opt{font-size:13px;background:var(--ink);color:#fff;border-radius:6px;padding:2px 8px}
+  .linkbtn{background:none;border:none;color:var(--accent);padding:0;font-size:13px}
+
+  /* ---------- Khung điện thoại ---------- */
+  .phone{background:var(--panel);border:1px solid var(--line);border-radius:26px;height:740px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.08);position:relative}
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:7px 18px 3px;font-size:12px;font-weight:600;background:var(--brand);color:#fff}
+  .top{display:flex;align-items:center;gap:8px;padding:8px 12px 10px;background:var(--brand);color:#fff;min-height:52px}
+  .top h2{font-size:15px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .sub{font-size:11.5px;color:#dbe7ff;font-weight:normal}
+  .top .x{color:#fff;font-size:22px;line-height:1}
+  .top .ico{opacity:.85;font-size:15px}
+  .pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font-size:12.5px;white-space:nowrap}
+  .top .pill{background:rgba(255,255,255,.2);border-color:transparent;color:#fff}
+  .searchbar{flex:1;background:rgba(255,255,255,.2);color:#e6efff;border-radius:8px;padding:6px 10px;font-size:13px}
+  .tabs{display:flex;gap:18px;padding:8px 14px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .tabs span{padding-bottom:6px}
+  .tabs .on{border-bottom:2px solid var(--brand);color:var(--ink);font-weight:600}
+  .scroll{flex:1;overflow:auto;padding:10px 12px}
+  .chatarea{background:var(--chatbg);padding:6px 10px 12px}
+
+  /* ---------- Hộp thư ---------- */
+  .inbox-item{display:flex;gap:11px;align-items:center;padding:11px 8px;border-bottom:1px solid #f0f2f5;cursor:pointer}
+  .inbox-item:hover{background:#f7f8fa}
+  .avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:none;font-size:14px}
+  .avatar.sm{width:34px;height:34px;font-size:12px}
+  .inbox-item .meta{flex:1;min-width:0}
+  .inbox-item .name{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .inbox-item .prev{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .inbox-item.unread .name,.inbox-item.unread .prev{font-weight:700;color:var(--ink)}
+  .inbox-item .when{font-size:11.5px;color:var(--muted);text-align:right}
+  .badge{background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:11.5px;font-weight:700;display:inline-block;margin-top:4px}
+  .aichip{font-size:11px;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:0 5px;margin-left:4px;font-weight:600}
+
+  /* ---------- Bong bóng chat ---------- */
+  .daysep,.unreadsep{text-align:center;margin:12px 0 6px}
+  .daysep span{background:rgba(30,41,59,.28);color:#fff;font-size:11px;border-radius:999px;padding:2px 10px}
+  .unreadsep span{background:#fff;color:var(--brand);font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 12px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .row-msg{display:flex;gap:7px;align-items:flex-start;margin-top:3px}
+  .row-msg.first{margin-top:10px}
+  .av{width:30px;height:30px;border-radius:50%;flex:none;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .av.hide{visibility:hidden}
+  .bwrap{max-width:80%;min-width:0}
+  .bname{font-size:11.5px;color:#64748b;margin:0 0 2px 3px}
+  .bname .admin{background:var(--warn-soft);color:var(--warn);border-radius:4px;padding:0 5px;margin-left:4px;font-weight:600;font-size:10.5px}
+  .bubble{background:#fff;border-radius:4px 14px 14px 14px;padding:6px 10px 4px;box-shadow:0 1px 1px rgba(0,0,0,.07);position:relative;transition:background .6s;line-height:1.4;word-wrap:break-word}
+  .row-msg:not(.first) .bubble{border-radius:14px}
+  .bubble .btime{font-size:10.5px;color:#94a3b8;margin-top:2px}
+  .bubble .mention{color:var(--brand);font-weight:600}
+  .bubble .linktext{color:var(--brand);text-decoration:underline}
+  .bubble.starred{box-shadow:0 0 0 2px #fbbf24}
+  .bstar{position:absolute;top:-9px;right:-7px;background:#f59e0b;color:#fff;border-radius:999px;font-size:10px;font-weight:700;padding:1px 6px;white-space:nowrap}
+  .row-msg.flash .bubble{background:var(--hl)}
+  .row-msg.mine{justify-content:flex-end}
+  .row-msg.mine .bubble{background:var(--me);border-radius:14px 4px 14px 14px}
+  .filecard{display:flex;gap:8px;align-items:center;padding:2px 0}
+  .fileicon{background:#ef4444;color:#fff;border-radius:6px;font-size:10px;font-weight:700;padding:9px 6px}
+  .quote{font-size:12px;color:var(--muted);border-left:3px solid var(--brand);padding-left:6px;line-height:1.35;margin-bottom:3px}
+  .composer{display:flex;gap:6px;align-items:flex-end;padding:8px 10px;border-top:1px solid var(--line);background:#fff}
+  .composer textarea{flex:1;height:38px;max-height:80px;border:none;background:#f1f5f9;border-radius:19px;padding:9px 14px;font:inherit;resize:none;outline:none}
+  .composer .ico{font-size:20px;color:var(--muted);padding:6px 2px}
+  .sendbtn{background:none;border:none;color:var(--brand);font-size:21px;padding:4px}
+  .replybox{background:#f8fafc;border-top:1px solid var(--line);padding:7px 10px;display:flex;gap:8px;align-items:flex-start}
+
+  /* ---------- Thẻ & nút ---------- */
+  .note{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
+  .card{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px;margin:8px 0}
+  .aicard{border-color:#c7d2fe;background:#f5f7ff}
+  .aihead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .aihead b{font-size:13.5px}
+  .item{border-top:1px solid var(--line);padding:8px 0;display:flex;gap:8px;align-items:flex-start}
+  .item:first-of-type{border-top:none}
+  .item .body{flex:1;min-width:0}
+  .item .text{line-height:1.4}
+  .item .why{font-size:12px;color:var(--muted);margin-top:3px}
+  .item .src{font-size:12px}
+  .conf{font-size:11px;border-radius:4px;padding:1px 6px;font-weight:600;margin-right:6px;white-space:nowrap}
+  .conf.cao{background:var(--ok-soft);color:var(--ok)}
+  .conf.tb{background:var(--warn-soft);color:var(--warn)}
+  .conf.thap{background:var(--bad-soft);color:var(--bad)}
+  .x{background:none;border:none;color:var(--muted);font-size:15px;padding:0 4px}
+  .footer{border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;justify-content:flex-end;background:#fff;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.small{padding:4px 9px;font-size:12.5px}
+  .btn:disabled{opacity:.45;cursor:default}
+  .state{font-size:12px;font-weight:600}
+  .state.added,.state.replied{color:var(--ok)} .state.skipped{color:var(--muted)}
+  .todo{border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin:8px 0;background:#fff}
+  .todo .row{display:flex;gap:6px;align-items:flex-start}
+  .todo .text{flex:1;line-height:1.4}
+  .todo .src{font-size:12px;color:var(--muted);margin-top:4px}
+  .chip{display:inline-block;font-size:11.5px;background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:1px 6px;margin-left:4px}
+  .toast{position:absolute;left:12px;right:12px;bottom:70px;background:var(--ink);color:#fff;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;z-index:5}
+  .toast button{background:none;border:none;color:#93c5fd;font-weight:600}
+  .center{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;padding:24px;gap:12px}
+  .spinner{width:16px;height:16px;border:2px solid #c7d2fe;border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .startbox{padding:18px;line-height:1.55;overflow:auto}
+  .startbox h1{font-size:18px;margin:0 0 8px}
+  .orderbtn{display:block;width:100%;text-align:left;margin:8px 0;padding:10px 12px}
+  .empty{color:var(--muted);text-align:center;margin-top:40px;line-height:1.5}
+  /* riêng Option C: đề xuất ngay dưới tin, chọn giờ nhắc, tiến độ đọc */
+  .cstrip{margin-top:5px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:5px 7px;font-size:12px;display:flex;flex-direction:column;gap:4px}
+  .cstrip .acts,.cacts{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  .rsel{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:3px 4px;background:#fff}
+  .progress{height:4px;background:#e0e7ff;border-radius:4px;margin-top:6px;overflow:hidden}
+  .progress i{display:block;height:100%;background:var(--accent);transition:width .25s}
+  /* cột ghi chú điều phối */
+  .fac{width:360px;flex:none;background:#fffdf5;border:1px dashed #d6b24a;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.45;max-height:880px;overflow:auto}
+  .fac h3{margin:4px 0 6px;font-size:13px}
+  .fac table{border-collapse:collapse;width:100%}
+  .fac td,.fac th{border:1px solid #eadfb8;padding:3px 5px;text-align:left;vertical-align:top}
+  .fac .log{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage">
+    <div id="taskbar"></div>
+    <div class="phone" id="phone"></div>
+  </div>
+  <div id="fac"></div>
+</div>
+
+<script>
+/* ============ FIXTURE — dữ liệu chung của nhóm (du-lieu-mau.md). KHÔNG sửa riêng ở đây ============ */
+/* Nhóm lớp: 41 tin, tất cả chưa đọc */
+const MSGS = [
+  {id:1,  who:'Đạt',  t:'22:41', d:'y', text:'Mọi người ơi lab 18 phần Gate 3 là cần bao nhiêu insight vậy?'},
+  {id:2,  who:'Vy',   t:'22:43', d:'y', text:'Mình nghĩ 1–3 thôi á'},
+  {id:3,  who:'Quân', t:'22:44', d:'y', text:'Đúng rồi, đọc lại đề mục 4'},
+  {id:4,  who:'Đạt',  t:'22:45', d:'y', text:'Ok tks 🙏'},
+  {id:5,  who:'Bảo',  t:'22:58', d:'y', text:'Có ai có slide buổi sáng không cho mình xin'},
+  {id:6,  who:'Trang',t:'23:01', d:'y', text:'📎 Slide_Day18_sang.pdf', file:true},
+  {id:7,  who:'Bảo',  t:'23:02', d:'y', text:'Cảm ơn bạn nhiều'},
+  {id:8,  who:'Cô Hà',t:'23:08', d:'y', admin:true, text:'📢 Thông báo Track 1: buổi mentor 1-1 chuyển sang 14:00 chiều mai (thứ 4) thay vì thứ 6. Link Meet trong email Outlook. Nhóm nào không tham gia được thì báo lại mình trước 12:00 trưa mai nhé.'},
+  {id:9,  who:'Quân', t:'23:10', d:'y', text:'Dạ vâng ạ'},
+  {id:10, who:'Vy',   t:'23:10', d:'y', text:'Ok cô'},
+  {id:11, who:'Đạt',  t:'23:15', d:'y', text:'Haha giờ này còn ai thức không 😂'},
+  {id:12, who:'Phong',t:'23:16', d:'y', text:'Đang code đây'},
+  {id:13, who:'Khánh',t:'23:20', d:'y', text:'Thức đến sáng luôn'},
+  {id:14, who:'Trang',t:'23:31', d:'y', text:'Đi ngủ thôi mọi người'},
+  {id:15, who:'Linh', t:'07:52', d:'t', text:'Chào buổi sáng cả nhà ☀️'},
+  {id:16, who:'Bảo',  t:'07:55', d:'t', text:'Hôm nay học phòng nào nhỉ'},
+  {id:17, who:'Quân', t:'07:56', d:'t', text:'P.402 như hôm qua'},
+  {id:18, who:'Tuấn', t:'08:10', d:'t', text:'@Minh ông làm giúp phần slide Insight Summary nhé, gửi tôi trước 20:00 tối nay để tôi ghép'},
+  {id:19, who:'Đạt',  t:'08:12', d:'t', text:'Ai mang sạc type-C không'},
+  {id:20, who:'Vy',   t:'08:13', d:'t', text:'Mình có'},
+  {id:21, who:'Phong',t:'08:30', d:'t', text:'Mọi người cho hỏi prototype làm bằng Figma hay HTML cũng được ạ?'},
+  {id:22, who:'Cô Hà',t:'08:34', d:'t', admin:true, text:'Cả hai đều được nhé, miễn tự chạy được'},
+  {id:23, who:'Phong',t:'08:35', d:'t', text:'Dạ em cảm ơn cô'},
+  {id:24, who:'Linh', t:'09:02', d:'t', text:'Nhóm 2 mình ai chưa điền form điểm danh Day 19 thì điền nha, hạn 10:00 sáng mai. 🔗 [link form điểm danh]'},
+  {id:25, who:'Khánh',t:'09:05', d:'t', text:'Đã điền ✅'},
+  {id:26, who:'Trang',t:'09:20', d:'t', text:'Có ai đi ăn trưa cùng không'},
+  {id:27, who:'Bảo',  t:'09:21', d:'t', text:'Cho mình 1 suất'},
+  {id:28, who:'Đạt',  t:'09:21', d:'t', text:'+1'},
+  {id:29, who:'Phong',t:'09:40', d:'t', text:'Nhóm 3 nhớ nộp poster cho cô trước 17:00 hôm nay nhé'},
+  {id:30, who:'Vy',   t:'09:41', d:'t', text:'Nhóm 3 rõ ạ'},
+  {id:31, who:'Quân', t:'10:05', d:'t', text:'Repo của mọi người để public hay private vậy'},
+  {id:32, who:'Trang',t:'10:06', d:'t', text:'Private rồi add TA vào'},
+  {id:33, who:'Quân', t:'10:07', d:'t', text:'Oke'},
+  {id:34, who:'Cô Hà',t:'10:30', d:'t', admin:true, text:'📌 Hạn nộp Lab 19: 23:59 thứ 5 (3/12). Nộp link repo qua form trên LMS. Không nhận nộp qua chat.'},
+  {id:35, who:'Bảo',  t:'10:31', d:'t', text:'Dạ vâng'},
+  {id:36, who:'Đạt',  t:'10:45', d:'t', text:'Mọi người ơi tối nay có ai đá bóng không ⚽'},
+  {id:37, who:'Phong',t:'10:46', d:'t', text:'Tối nay bận rồi'},
+  {id:38, who:'Khánh',t:'11:02', d:'t', text:'@Minh cho mình xin lại link file transcript buổi phỏng vấn hôm trước với'},
+  {id:39, who:'Trang',t:'11:10', d:'t', text:'Ăn trưa ở căng tin nhé'},
+  {id:40, who:'Linh', t:'11:12', d:'t', text:'Ok'},
+  {id:41, who:'Vy',   t:'11:20', d:'t', text:'Ai thấy cái tai nghe màu trắng ở P.402 không 😭'},
+];
+/* Gia đình: 2 tin đã đọc + 3 tin chưa đọc (từ #103) */
+const GD_MSGS = [
+  {id:101, who:'Bố',  t:'19:30', d:'y', text:'Cuối tuần này cả nhà về quê thăm ông bà nhé'},
+  {id:102, who:'Hân', t:'19:45', d:'y', text:'Con có bài kiểm tra sáng thứ 7, chiều con về được ạ'},
+  {id:103, who:'Mẹ',  t:'10:00', d:'t', text:'Mẹ vừa nấu nồi canh chua'},
+  {id:104, who:'Mẹ',  t:'10:02', d:'t', text:'Minh ơi trưa nay con về ăn cơm không, để mẹ nấu thêm'},
+  {id:105, who:'Mẹ',  t:'10:05', d:'t', text:'Hân nhớ mang áo khoác đi học nhé, chiều nay trời mưa đấy'},
+];
+/* Phòng trọ 12: 2 tin đã đọc + 3 tin chưa đọc (từ #203) */
+const PT_MSGS = [
+  {id:201, who:'Nam',  t:'20:10', d:'y', text:'Hết nước uống rồi, ai đi ngang mua giúp bình nước với'},
+  {id:202, who:'Long', t:'20:15', d:'y', text:'Để tôi mua, đang ở dưới tạp hóa'},
+  {id:203, who:'Nam',  t:'20:40', d:'y', text:'Tiền điện tháng này 420k, chia 3 mỗi người 140k nhé'},
+  {id:204, who:'Nam',  t:'20:41', d:'y', text:'Mọi người chuyển khoản cho mình trước tối thứ 6 nha, số tài khoản mình ghim ở đầu nhóm'},
+  {id:205, who:'Long', t:'21:00', d:'y', text:'Mình chuyển rồi nhé ✅'},
+];
+const CHATS = [
+  {k:'lop', name:'K5 · Track 1 – Cả lớp', ab:'K5', color:'#3b82f6', members:'86 thành viên', firstUnread:1,   msgs:MSGS},
+  {k:'gd',  name:'Gia đình',              ab:'GĐ', color:'#10b981', members:'4 thành viên',  firstUnread:103, msgs:GD_MSGS},
+  {k:'pt',  name:'Phòng trọ 12',          ab:'PT', color:'#8b5cf6', members:'3 thành viên',  firstUnread:203, msgs:PT_MSGS},
+];
+/* Đáp án (chỉ người điều phối xem). alt = tin khác cũng tính là đúng mục đó. reply = việc trả lời */
+const TRUTH = [
+  {k:'G1', src:8,   label:'Mentor 14:00 / báo trước 12:00', mine:true},
+  {k:'G2', src:18,  label:'Slide gửi Tuấn trước 20:00', mine:true},
+  {k:'G3', src:24,  label:'Form điểm danh trước 10:00 mai', mine:true},
+  {k:'G4', src:34,  label:'Nộp Lab 19 trước 23:59 T5', mine:true},
+  {k:'G5', src:38,  label:'Trả lời Khánh (link transcript)', mine:true, reply:true},
+  {k:'G6', src:104, label:'Trả lời mẹ (trưa có về ăn cơm?)', mine:true, reply:true},
+  {k:'G7', src:204, label:'Chuyển 140k tiền điện trước tối T6', mine:true, alt:[203]},
+  {k:'D1', src:29,  label:'Poster Nhóm 3 (gây nhiễu)', mine:false},
+  {k:'D2', src:105, label:'Mẹ nhắc Hân mang áo khoác (gây nhiễu)', mine:false},
+];
+/* Canned AI output — dùng chung cho B và C */
+const ITEMS = [
+  {k:'i1', src:8,   conf:'cao',  text:'Báo cô Hà trước 12:00 hôm nay nếu không dự được mentor 1-1 (đã dời sang 14:00 hôm nay)', why:'Thông báo chung của lab coach cho cả Track 1.', remind:'Nhắc lúc 11:45'},
+  {k:'i2', src:18,  conf:'cao',  text:'Làm slide Insight Summary, gửi Tuấn trước 20:00 tối nay', why:'Tin có nhắc @Minh.', remind:'Nhắc lúc 18:00'},
+  {k:'i3', src:38,  conf:'cao',  text:'Trả lời Khánh: gửi lại link file transcript buổi phỏng vấn', why:'Tin có nhắc @Minh và là một câu hỏi.', reply:true},
+  {k:'i4', src:34,  conf:'cao',  text:'Nộp link repo Lab 19 qua form LMS trước 23:59 thứ 5 (3/12)', why:'Thông báo chung của lab coach.', remind:'Nhắc lúc 20:00 thứ 5'},
+  {k:'i5', src:24,  conf:'tb',   text:'Điền form điểm danh Day 19 trước 10:00 sáng mai', why:'Tin không nhắc tên bạn. Suy ra từ "Nhóm 2 mình" và việc bạn ở Nhóm 2.', remind:'Nhắc lúc 08:00 sáng mai'},
+  {k:'i6', src:29,  conf:'thap', text:'Nộp poster trước 17:00 hôm nay', why:'Tin nhắc "Nhóm 3". Không chắc bạn thuộc nhóm này.', remind:'Nhắc lúc 16:00'},
+  {k:'i7', src:104, conf:'cao',  text:'Trả lời mẹ: trưa nay có về ăn cơm không', why:'Mẹ gọi tên bạn và hỏi trực tiếp.', reply:true},
+  {k:'i8', src:204, conf:'cao',  text:'Chuyển khoản 140k tiền điện cho Nam trước tối thứ 6', why:'Nam nhắc cả phòng (3 người, có bạn). Số tiền lấy từ tin ngay trước: "mỗi người 140k".', remind:'Nhắc lúc 09:00 thứ 6'},
+];
+const CONF = {cao:'Độ chắc: Cao', tb:'Độ chắc: Trung bình', thap:'Độ chắc: Thấp'};
+const ORDERS = {1:['A','B','C'], 2:['B','C','A'], 3:['C','A','B']};
+const OPT_NAME = {A:'Phương án A', B:'Phương án B', C:'Phương án C'};
+
+/* ============ ANNOTATION ĐIỀU PHỐI (tester không thấy) ============ */
+const NOTES_C = {
+  expect:'Mở nhóm lớp: thẻ trợ lý tự hiện (không cần bấm gì). Duyệt mục đúng ở thẻ hoặc ngay dưới tin có ★, bỏ qua D1, tự gõ trả lời Khánh. Tự mở thêm Gia đình và Phòng trọ 12: trả lời mẹ, duyệt việc chuyển tiền điện.',
+  watch:'Có mở Gia đình / Phòng trọ không, hay chỉ làm ở nhóm lớp? Có "Duyệt N mục độ chắc Cao" mà không đọc (nhật ký ghi số giây + số lần mở nguồn)? Phản ứng khi AI tự xen vào ở cả nhóm nhỏ 3 tin? Có đổi giờ nhắc? Duyệt ở thẻ hay ngay trong chat? Tự gõ trả lời Khánh / mẹ, hay chỉ lưu thành việc? Có hỏi "sao trợ lý không chuyển tiền / trả lời giúp"? Có dùng Hoàn tác / Thu gọn / "Tắt gợi ý"? Có để ý dấu ★?',
+  dont:'Dấu ★; ô chọn giờ nhắc; dải đề xuất dưới tin; ô soạn tin / trả lời; nút Hoàn tác; vì sao AI không tự trả lời hay chuyển tiền; việc phải tự mở các nhóm khác.',
+};
+const Q = new URLSearchParams(location.search);
+let FAC = Q.get('ghichu') === '1';
+document.addEventListener('keydown', e=>{ if ((e.ctrlKey||e.metaKey) && e.shiftKey && e.key.toLowerCase()==='g'){ e.preventDefault(); FAC=!FAC; render(); } });
+
+/* ============ CHUYỂN TRANG GIỮA CÁC OPTION (prototype/yeu-cau-format-option.md) ============ */
+const pageOf = o => `option-${o.toLowerCase()}.html`;
+function handoffData(){ return {tester:S.tester, order:S.order, idx:S.idx, results:S.results, replied:S.replied, log:S.log}; }
+function goTo(o){ location.href = pageOf(o) + (FAC ? '?ghichu=1' : '') + '#k5=' + encodeURIComponent(JSON.stringify(handoffData())); }
+function readHandoff(){
+  const m = location.hash.match(/^#k5=(.+)$/); if (!m) return null;
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}   /* file:// có thể chặn → bỏ qua */
+  try{ return JSON.parse(decodeURIComponent(m[1])); }catch(e){ return null; }
+}
+
+/* ============ STATE ============ */
+const NO_REMIND = 'Không nhắc';
+/* Giờ nhắc: mục đầu = giờ đề xuất trong canned output (du-lieu-mau.md); còn lại là lựa chọn thay thế */
+const C_REMIND = {
+  i1:['Nhắc lúc 11:45','Nhắc lúc 11:30','Nhắc lúc 11:55'],
+  i2:['Nhắc lúc 18:00','Nhắc lúc 15:00','Nhắc lúc 19:30'],
+  i4:['Nhắc lúc 20:00 thứ 5','Nhắc lúc 09:00 thứ 5','Nhắc lúc 22:00 thứ 5'],
+  i5:['Nhắc lúc 08:00 sáng mai','Nhắc lúc 21:00 tối nay','Nhắc lúc 09:30 sáng mai'],
+  i6:['Nhắc lúc 16:00','Nhắc lúc 15:00','Nhắc lúc 16:30'],
+  i8:['Nhắc lúc 09:00 thứ 6','Nhắc lúc 20:00 tối nay','Nhắc lúc 12:00 thứ 6'],
+};
+let S;
+function fresh(){
+  return {screen:'start', rotation:false, tester:null, order:['C'], idx:0, results:{}, replied:{}, log:[], ...freshOption()};
+}
+function freshAssistant(){ return {status:'off', everOpened:false, items:[], collapsed:false, timer:null, starred:false, progress:0, readyAt:0}; }
+function freshOption(){
+  return {view:'inbox', chat:null, read:{}, todos:[], undo:[], toast:null, hl:null, nextId:1, optT0:Date.now(), firstAction:false,
+    c:{chats:Object.fromEntries(CHATS.map(ch=>[ch.k, freshAssistant()])), srcViews:0, replyTo:null, draft:'', focus:false, sent:[]}};
+}
+S = fresh();
+
+function log(action){
+  const sec = ((Date.now()-S.optT0)/1000).toFixed(0);
+  const o = S.screen==='run' ? 'C' : '-';
+  S.log.push(`[${o} +${sec}s] ${action}${!S.firstAction && S.screen==='run' ? '  ← FIRST ACTION' : ''}`);
+  if (S.screen==='run') S.firstAction = true;
+}
+
+/* ============ HELPERS ============ */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chatBy = k => CHATS.find(c=>c.k===k);
+const chatOf = id => CHATS.find(c=>c.msgs.some(m=>m.id===id));
+const msg = id => { for (const c of CHATS){ const m = c.msgs.find(x=>x.id===id); if (m) return m; } };
+const unreadOf = ch => ch.msgs.filter(m=>m.id>=ch.firstUnread);
+const fmtText = t => esc(t).replace(/@Minh/g, '<span class="mention">@Minh</span>').replace(/\[link ([^\]]+)\]/g, '<span class="linktext">$1</span>');
+const srcLabel = id => { const m = msg(id), ch = chatOf(id); return `${m.who}${ch.k==='lop'?'':' · '+ch.name}, ${m.d==='y'?'tối qua ':''}${m.t}`; };
+const PALETTE = ['#f59e0b','#ef4444','#10b981','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#f97316'];
+const colorOf = name => PALETTE[[...name].reduce((a,ch)=>a+ch.charCodeAt(0),0) % PALETTE.length];
+const initials = name => name.replace(/^Cô /,'').slice(0,2).toUpperCase();
+function addTodo(text, src, extra={}){ const td = {id:S.nextId++, text, src, ...extra}; S.todos.push(td); return td; }
+function showToast(text, undoable=true){
+  S.toast = {text, undoable};
+  clearTimeout(showToast.t);
+  showToast.t = setTimeout(()=>{ S.toast=null; render(); }, 6000);
+}
+const A = k => S.c.chats[k];                               /* trạng thái trợ lý của một nhóm */
+const allItems = () => CHATS.flatMap(ch=>A(ch.k).items);
+const cItem = k => allItems().find(i=>i.k===k);
+const cItemBySrc = id => allItems().find(i=>i.src===id);
+const cSecs = k => ((Date.now()-A(k).readyAt)/1000).toFixed(0);
+const hasRemind = it => it.remindSel && it.remindSel!==NO_REMIND;
+const pendingOf = k => A(k).items.filter(i=>i.state==='pending');
+
+/* ============ RENDER ============ */
+function render(){
+  const sc0 = document.getElementById('chatscroll');
+  const keepTop = (S.screen==='run' && S.view==='chat' && sc0) ? sc0.scrollTop : null;   /* giữ chỗ đang đọc khi duyệt trong chat */
+  renderTaskbar(); renderPhone(); renderFac();
+  if (keepTop!==null && !S.hl){ const sc = document.getElementById('chatscroll'); if (sc) sc.scrollTop = keepTop; }
+  if (S.c.focus){ const ta = document.getElementById('cinput'); if (ta) ta.focus(); S.c.focus = false; }
+  if (S.hl){
+    const el = document.getElementById('m'+S.hl);
+    if (el){ el.scrollIntoView({block:'center'}); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'), 1800); }
+    S.hl = null;
+  }
+}
+
+function renderTaskbar(){
+  const tb = document.getElementById('taskbar');
+  if (S.screen!=='run'){ tb.innerHTML=''; return; }
+  tb.innerHTML = `<div class="taskbar">
+    <div class="row"><b class="opt">${OPT_NAME.C} · ${S.idx+1}/${S.order.length}</b>
+      <button class="linkbtn" data-act="reset">↺ Làm lại từ đầu</button></div>
+    <div style="margin-top:6px"><b>Nhiệm vụ:</b> Bạn là <b>Minh</b> (Nhóm 2, Track 1). Hãy tìm ra <b>mọi việc bạn cần làm, cần trả lời hoặc cần nhớ</b> trong các tin chưa đọc, và lưu chúng vào <b>"Việc của tôi"</b>.</div>
+  </div>`;
+}
+
+const statusBar = () => `<div class="statusbar"><span>11:25</span><span>📶 4G 🔋 76%</span></div>`;
+
+function renderPhone(){
+  const ph = document.getElementById('phone');
+  if (S.screen==='start') return ph.innerHTML = startScreen();
+  if (S.screen==='between') return ph.innerHTML = betweenScreen();
+  if (S.screen==='end') return ph.innerHTML = endScreen();
+  let html = statusBar();
+  if (S.view==='inbox') html += inboxScreen();
+  else if (S.view==='chat') html += chatScreen();
+  else if (S.view==='todo') html += todoScreen();
+  if (S.toast) html += `<div class="toast"><span>${esc(S.toast.text)}</span>${S.toast.undoable?'<button data-act="undo">Hoàn tác</button>':''}</div>`;
+  ph.innerHTML = html;
+}
+
+/* Màn hình bối cảnh chung */
+function startScreen(){
+  return `<div class="startbox">
+    <h1>Thử 3 cách xử lý tin nhắn chưa đọc</h1>
+    <p><b>Tình huống:</b> Bây giờ là 11:25 thứ Tư. Bạn là <b>Minh</b>, thành viên <b>Nhóm 2</b> của lớp K5 – Track 1. Bạn vừa học xong, và từ tối qua đến giờ chưa mở ứng dụng nhắn tin.</p>
+    <p><b>Nhiệm vụ:</b> Tìm ra mọi việc bạn cần làm, cần trả lời hoặc cần nhớ trong các tin chưa đọc, và lưu chúng vào <b>"Việc của tôi"</b>.</p>
+    <p>Bạn sẽ làm cùng nhiệm vụ này với 3 phương án khác nhau. Không có đúng sai — cứ nói to suy nghĩ của bạn.</p>
+    <p style="margin-bottom:4px"><b>Chọn số người thử</b> (người điều phối sẽ báo bạn):</p>
+    ${[1,2,3].map(n=>`<button class="btn orderbtn" data-act="start" data-n="${n}">Người thử ${n} &nbsp;·&nbsp; ${ORDERS[n].join(' → ')}</button>`).join('')}
+    <button class="btn orderbtn" data-act="begin" style="margin-top:14px">Chỉ thử ${OPT_NAME.C}</button>
+  </div>`;
+}
+function betweenScreen(){
+  const next = S.order[S.idx];
+  return `<div class="center">
+    <div style="font-size:30px">✓</div>
+    <div>Xong <b>${OPT_NAME.C}</b>.</div>
+    <div class="note">Phương án tiếp theo bắt đầu lại từ cùng tình huống và cùng các tin chưa đọc.</div>
+    <button class="btn primary" data-act="next">Bắt đầu ${OPT_NAME[next]} →</button>
+  </div>`;
+}
+function endScreen(){
+  return `<div class="center">
+    <div style="font-size:30px">🎉</div>
+    <div><b>Bạn đã thử xong ${S.rotation ? 'cả 3 phương án' : OPT_NAME.C}.</b></div>
+    <div class="note">Cảm ơn bạn! Người điều phối sẽ hỏi bạn vài câu.</div>
+    <button class="btn" data-act="reset">↺ Về màn hình bắt đầu</button>
+  </div>`;
+}
+
+/* ---------- Hộp thư ---------- */
+function inboxScreen(){
+  const rows = CHATS.map(ch=>{
+    const sent = S.c.sent.filter(s=>s.chat===ch.k);
+    const last = sent.length ? {who:'Bạn', text:sent[sent.length-1].text, t:'11:26', d:'t'} : ch.msgs[ch.msgs.length-1];
+    const unread = !S.read[ch.k];
+    const pend = A(ch.k).status==='ready' ? pendingOf(ch.k).length : 0;
+    return `<div class="inbox-item ${unread?'unread':''}" data-act="open" data-k="${ch.k}">
+      <div class="avatar" style="background:${ch.color}">${ch.ab}</div>
+      <div class="meta"><div class="name">${esc(ch.name)}${pend?`<span class="aichip">🤖 ${pend} đề xuất</span>`:''}</div>
+        <div class="prev">${esc(last.who)}: ${esc(last.text)}</div></div>
+      <div class="when">${last.d==='y'?'Hôm qua':last.t}<br>${unread?`<span class="badge">${unreadOf(ch).length}</span>`:''}</div>
+    </div>`;
+  }).join('');
+  return `<div class="top"><div class="searchbar">🔍 Tìm kiếm</div><button class="pill" data-act="todo">Việc của tôi (${S.todos.length})</button></div>
+    <div class="tabs"><span class="on">Tất cả</span><span>Chưa đọc</span><span>Nhóm</span></div>
+    <div class="scroll" style="padding:0 6px">${rows}</div>`;
+}
+
+/* ---------- Đoạn chat ---------- */
+function bubbles(ch, starSet){
+  let h = '', lastD = null, lastWho = null;
+  for (const m of ch.msgs){
+    if (m.d!==lastD){ h += `<div class="daysep"><span>${m.d==='y'?'Hôm qua':'Hôm nay'}</span></div>`; lastD=m.d; lastWho=null; }
+    if (m.id===ch.firstUnread){ h += `<div class="unreadsep"><span>▼ ${unreadOf(ch).length} tin chưa đọc</span></div>`; lastWho=null; }
+    const first = m.who!==lastWho; lastWho = m.who;
+    const star = starSet && starSet.has(m.id);
+    const body = m.file
+      ? `<div class="filecard"><span class="fileicon">PDF</span><b>${esc(m.text.replace('📎 ',''))}</b></div>`
+      : fmtText(m.text);
+    h += `<div class="row-msg ${first?'first':''}" id="m${m.id}">
+      <div class="av ${first?'':'hide'}" style="background:${colorOf(m.who)}">${esc(initials(m.who))}</div>
+      <div class="bwrap">
+        ${first?`<div class="bname">${esc(m.who)}${m.admin?'<span class="admin">Lab coach</span>':''}</div>`:''}
+        <div class="bubble ${star?'starred':''}">${star?'<span class="bstar">★ trợ lý</span>':''}${body}<div class="btime">${m.t}</div></div>
+        ${cStrip(m)}
+      </div></div>`;
+  }
+  for (const s of S.c.sent.filter(s=>s.chat===ch.k)){
+    const q = s.replyTo ? msg(s.replyTo) : null;
+    h += `<div class="row-msg first mine" id="msent${s.n}"><div class="bwrap">
+      <div class="bubble">${q?`<div class="quote">↪ ${esc(q.who)}: ${esc(q.text)}</div>`:''}${esc(s.text)}<div class="btime">${s.t} · Đã gửi</div></div>
+    </div></div>`;
+  }
+  return h;
+}
+function chatScreen(){
+  const ch = chatBy(S.chat);
+  return `<div class="top"><button class="x" data-act="back" title="Quay lại">‹</button>
+      <div class="avatar sm" style="background:${ch.color}">${ch.ab}</div>
+      <h2>${esc(ch.name)}<div class="sub">${esc(ch.members)}</div></h2>
+      <span class="ico">☰</span>
+      <button class="pill" data-act="todo">Việc của tôi (${S.todos.length})</button></div>
+    <div class="scroll chatarea" id="chatscroll">${cPanel(ch)}${bubbles(ch, cStarSet(ch))}</div>
+    ${composer(ch)}`;
+}
+/* Ô soạn tin: user luôn tự gõ. Trợ lý không soạn sẵn, không gửi thay */
+function composer(ch){
+  const q = S.c.replyTo && chatOf(S.c.replyTo)===ch ? msg(S.c.replyTo) : null;
+  return `${q?`<div class="replybox"><div style="flex:1;min-width:0"><div class="quote">↪ Trả lời <b>${esc(q.who)}</b>: ${esc(q.text)}</div>
+      <div class="note" style="margin:2px 0 0">Bạn tự viết và tự gửi. Trợ lý không soạn sẵn, không gửi thay bạn.</div></div>
+      <button class="x" data-act="c-reply-cancel" title="Bỏ trích dẫn">✕</button></div>`:''}
+    <div class="composer"><span class="ico">😊</span>
+      <textarea id="cinput" placeholder="Tin nhắn">${esc(S.c.draft)}</textarea>
+      <button class="sendbtn" data-act="c-send" title="Gửi">➤</button></div>`;
+}
+
+/* ============ OPTION C — TƯƠNG TÁC THEN CHỐT ============
+   Mở một nhóm có tin chưa đọc → trợ lý TỰ đọc các tin chưa đọc của nhóm đó, tự đánh dấu ★ (Act, đảo ngược được)
+   → đề xuất HÀNH ĐỘNG "thêm việc kèm giờ nhắc" để user Duyệt / Bỏ qua (Ask).
+   User chỉ chỉnh THAM SỐ hành động (giờ nhắc), không biên tập chữ như B, không tự đọc-lọc như A.
+   Trả lời tin và chuyển tiền là Don't Act: trợ lý không soạn, không gửi, không chuyển. */
+function cStarSet(ch){
+  const a = A(ch.k);
+  if (a.status==='reading'){ const un = unreadOf(ch).slice(0, a.progress).map(m=>m.id); return new Set(ITEMS.filter(i=>un.includes(i.src)).map(i=>i.src)); }
+  if (a.status==='ready' && a.starred) return new Set(a.items.filter(i=>i.state!=='skipped').map(i=>i.src));
+  return null;
+}
+function cStateLabel(it){
+  if (it.state==='added') return '✓ Đã thêm vào Việc của tôi' + (hasRemind(it) ? ` · ⏰ ${it.remindSel.replace('Nhắc lúc ','')}` : '');
+  if (it.state==='replied') return '✓ Bạn đã tự trả lời';
+  return 'Đã bỏ qua';
+}
+/* Nút hành động cho một đề xuất. compact = dải nhỏ ngay dưới tin trong chat */
+function cActions(it, compact){
+  if (it.state!=='pending') return `<span class="state ${it.state}">${esc(cStateLabel(it))}</span>
+    <button class="linkbtn" style="font-size:12px" data-act="undo-item" data-k="${it.k}">Hoàn tác</button>`;
+  if (it.reply) return `<button class="btn small primary" data-act="c-reply" data-id="${it.src}">✍ Tự trả lời</button>
+    <button class="btn small" data-act="c-ok" data-k="${it.k}">Thêm vào Việc của tôi</button>
+    <button class="btn small" data-act="c-skip" data-k="${it.k}">Bỏ qua</button>`;
+  const sel = compact
+    ? (hasRemind(it) ? `<span class="note" style="margin:0">⏰ ${esc(it.remindSel.replace('Nhắc lúc ',''))}</span>` : '')
+    : `<select class="rsel" data-remind="${it.k}" title="Giờ nhắc">${[...(C_REMIND[it.k]||[]), NO_REMIND].map((r,i)=>
+        `<option value="${esc(r)}" ${r===it.remindSel?'selected':''}>${esc(r)}${i===0?' (đề xuất)':''}</option>`).join('')}</select>`;
+  return `${sel}<button class="btn small primary" data-act="c-ok" data-k="${it.k}">Duyệt</button>
+    <button class="btn small" data-act="c-skip" data-k="${it.k}">Bỏ qua</button>`;
+}
+/* Dải đề xuất ngay dưới tin có ★ — duyệt được tại chỗ khi đang đọc chat */
+function cStrip(m){
+  const ch = chatOf(m.id), a = A(ch.k);
+  if (a.status!=='ready' || a.collapsed) return '';
+  const it = a.items.find(i=>i.src===m.id);
+  if (!it) return '';
+  return `<div class="cstrip">
+    <div>🤖 <span class="conf ${it.conf}">${CONF[it.conf].replace('Độ chắc: ','')}</span>${esc(it.text)}</div>
+    <div class="acts">${cActions(it, true)}</div></div>`;
+}
+function cPanel(ch){
+  const a = A(ch.k), n = unreadOf(ch).length;
+  if (a.status==='reading') return `<div class="card aicard">
+      <div class="aihead"><span><span class="spinner"></span>Trợ lý tự bật vì nhóm có ${n} tin chưa đọc · đang đọc ${a.progress}/${n}…</span>
+        <button class="btn small" data-act="c-off" data-k="${ch.k}">Tắt</button></div>
+      <div class="progress"><i style="width:${Math.round(a.progress/n*100)}%"></i></div></div>`;
+  if (a.status==='off' && a.everOpened) return `<div class="card aicard" style="padding:6px 10px;font-size:12.5px">Đã tắt gợi ý tự động cho nhóm này. <button class="linkbtn" data-act="c-on" data-k="${ch.k}">Bật lại</button></div>`;
+  if (a.status!=='ready') return '';
+  const pend = pendingOf(ch.k), pendCao = pend.filter(i=>i.conf==='cao' && !i.reply);
+  if (a.collapsed) return `<div class="card aicard" style="padding:6px 10px">🤖 Trợ lý: ${pend.length ? `${pend.length} đề xuất chờ bạn duyệt` : 'đã xử lý hết đề xuất'}.
+      <button class="linkbtn" data-act="c-expand" data-k="${ch.k}">Mở</button></div>`;
+  return `<div class="card aicard">
+    <div class="aihead"><b>🤖 Trợ lý đã tự đọc ${n} tin chưa đọc và tìm thấy ${a.items.length} việc có thể dành cho bạn</b>
+      <button class="linkbtn" data-act="c-collapse" data-k="${ch.k}">Thu gọn</button></div>
+    <div class="note" style="margin-top:2px">Trợ lý tự bật khi bạn mở nhóm có tin chưa đọc. Chỉ đọc tin trong nhóm này, không đọc file, ảnh hay email. Tin liên quan được đánh dấu ★. Trợ lý không tự trả lời, gửi tin hay chuyển tiền thay bạn.
+      <b>${pend.length ? `Còn ${pend.length} mục chờ bạn duyệt.` : 'Đã xử lý hết đề xuất.'}</b></div>
+    ${a.items.map(it=>`<div class="item"><div class="body">
+      <div class="text">${esc(it.text)}</div>
+      <div class="why"><span class="conf ${it.conf}">${CONF[it.conf]}</span>${esc(it.why)}</div>
+      <button class="linkbtn src" data-act="src" data-id="${it.src}">Từ tin của ${esc(srcLabel(it.src))} ↗</button>
+      ${it.state==='pending' ? `<div class="note" style="margin:4px 0 2px">${it.reply ? 'Đề xuất: bạn tự trả lời tin này.' : 'Đề xuất: thêm vào Việc của tôi, kèm giờ nhắc:'}</div>` : ''}
+      <div class="cacts" style="margin-top:4px">${cActions(it, false)}</div>
+      </div></div>`).join('')}
+    <div style="display:flex;gap:6px;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap">
+      <button class="linkbtn" data-act="c-off" data-k="${ch.k}" style="font-size:12px;color:var(--muted)">Tắt gợi ý tự động cho nhóm này</button>
+      ${pendCao.length ? `<button class="btn small primary" data-act="c-okall" data-k="${ch.k}">Duyệt ${pendCao.length} mục độ chắc Cao</button>` : ''}
+    </div></div>`;
+}
+
+/* Trợ lý TỰ kích hoạt khi mở nhóm còn tin chưa đọc (user không bấm gì) */
+function cAutoStart(ch){
+  const a = A(ch.k), n = unreadOf(ch).length;
+  if (a.status!=='off' || a.everOpened || n===0) return;
+  a.everOpened = true; a.status = 'reading'; a.progress = 0;
+  log(`(hệ thống) Trợ lý tự bật ở "${ch.name}", bắt đầu đọc ${n} tin`);
+  const stepN = Math.max(1, Math.ceil(n/7));
+  const step = ()=>{
+    a.progress = Math.min(n, a.progress + stepN);   /* ★ hiện dần theo tiến độ đọc */
+    if (a.progress < n){ a.timer = setTimeout(step, 260); render(); return; }
+    const srcs = ch.msgs.map(m=>m.id);
+    a.status='ready'; a.starred=true; a.readyAt=Date.now();
+    a.items = ITEMS.filter(i=>srcs.includes(i.src)).map(i=>({...i, state:'pending', remindSel:i.remind||null}));
+    log(`(hệ thống) Trợ lý hiện ${a.items.length} đề xuất ở "${ch.name}", đánh dấu ★ ${a.items.length} tin`);
+    render();
+  };
+  a.timer = setTimeout(step, 260);
+}
+function cAdd(it){
+  it.state = 'added';
+  return addTodo(it.text, it.src, hasRemind(it) ? {remind:it.remindSel} : {}).id;
+}
+function openChat(k, why){
+  const ch = chatBy(k);
+  if (S.chat!==k){ S.c.replyTo = null; }
+  S.view = 'chat'; S.chat = k;
+  if (!S.read[k]){ S.read[k] = true; }
+  if (why) log(why);
+  cAutoStart(ch);
+}
+
+/* ============ MÀN HÌNH KẾT QUẢ: "Việc của tôi" ============ */
+function todoScreen(){
+  const list = S.todos.map(t=>`<div class="todo"><div class="row">
+      ${t.editing
+        ? `<textarea id="tedit${t.id}" style="flex:1;font:inherit;min-height:50px;border:1px solid var(--line);border-radius:6px;padding:5px">${esc(t.text)}</textarea>`
+        : `<div class="text">${esc(t.text)}${t.remind?`<span class="chip">⏰ ${esc(t.remind)}</span>`:''}</div>`}
+      <button class="x" data-act="t-del" data-id="${t.id}" title="Xóa">🗑</button></div>
+      <div class="src">${t.editing
+        ? `<button class="btn small primary" data-act="t-save" data-id="${t.id}">Lưu</button> <button class="btn small" data-act="t-cancel" data-id="${t.id}">Hủy</button>`
+        : `Từ tin của ${esc(srcLabel(t.src))} · <button class="linkbtn" style="font-size:12px" data-act="src" data-id="${t.src}">Xem tin gốc</button> · <button class="linkbtn" style="font-size:12px" data-act="t-edit" data-id="${t.id}">Sửa</button>`}</div>
+    </div>`).join('');
+  return `<div class="top"><button class="x" data-act="back" title="Về hộp thư">‹</button><h2>Việc của tôi <span class="sub">(${S.todos.length})</span></h2>
+    ${S.undo.length?'<button class="pill" data-act="undo">↶ Hoàn tác</button>':''}</div>
+  <div class="scroll">${list || '<div class="empty">Chưa có việc nào.<br>Quay lại hộp thư để tìm việc của bạn.</div>'}</div>
+  <div class="footer"><button class="btn" data-act="back">‹ Về hộp thư</button>
+    <button class="btn primary" data-act="finish">Xong ${OPT_NAME.C} →</button></div>`;
+}
+
+/* ============ CỘT GHI CHÚ ĐIỀU PHỐI ============ */
+function repliedNow(){ return S.c.sent.map(s=>s.replyTo ? s.replyTo : 'chat:'+s.chat); }
+function renderFac(){
+  const f = document.getElementById('fac');
+  if (!FAC){ f.className=''; f.innerHTML=''; return; }
+  f.className = 'fac';
+  const live = S.screen==='run';
+  const resRows = TRUTH.map(g=>`<tr><td>${g.k}</td><td>${esc(g.label)}</td>${['A','B','C'].map(x=>{
+      const r = S.results[x] || (live && x==='C' ? S.todos.map(t=>t.src) : null);
+      if (!r) return '<td>–</td>';
+      const rep = S.replied[x] || (live && x==='C' ? repliedNow() : []);
+      const hit = r.includes(g.src) || (g.alt||[]).some(a=>r.includes(a));
+      if (!hit && rep.includes(g.src)) return '<td>✅ đã tự trả lời</td>';
+      if (!hit && g.reply && rep.includes('chat:'+chatOf(g.src).k)) return '<td>≈ có nhắn trong nhóm, không trích tin</td>';
+      return `<td>${hit ? (g.mine?'✅':'⚠️ lưu nhầm') : (g.mine?'❌ sót':'✓ bỏ đúng')}</td>`;
+    }).join('')}</tr>`).join('');
+  f.innerHTML = `<b>GHI CHÚ ĐIỀU PHỐI — tester không được thấy</b>
+    <div class="note" style="margin:2px 0 0">Trang Option C (Trương Anh Đức) · ${S.rotation ? `luồng Người thử ${S.tester}: ${S.order.join(' → ')}` : 'chỉ chạy C'}</div>
+    <h3>THÔNG TIN KIỂM THỬ: OPTION C</h3>
+    <div><b>We expect the tester to:</b> ${esc(NOTES_C.expect)}</div>
+    <div style="margin-top:4px"><b>Watch for:</b> ${esc(NOTES_C.watch)}</div>
+    <div style="margin-top:4px"><b>Do not explain:</b> ${esc(NOTES_C.dont)}</div>
+    <h3>Đối chiếu đáp án (theo tin gốc được lưu)</h3>
+    <table><tr><th></th><th>Mục</th><th>A</th><th>B</th><th>C</th></tr>${resRows}</table>
+    <h3>Nhật ký thao tác</h3>
+    <div class="log">${esc(S.log.join('\n')) || '—'}</div>
+    <div style="margin-top:8px"><button class="btn small" data-act="copylog">Copy nhật ký</button></div>`;
+}
+
+/* ============ ACTIONS ============ */
+function startC(){
+  Object.assign(S, freshOption());
+  S.screen = 'run';
+  S.log.push(`— BẮT ĐẦU ${OPT_NAME.C} —`);
+}
+function stopTimers(){ CHATS.forEach(ch=>clearTimeout(A(ch.k).timer)); }
+
+document.addEventListener('change', e=>{
+  const k = e.target.dataset && e.target.dataset.remind; if (!k) return;
+  const it = cItem(k); if (!it) return;
+  it.remindSel = e.target.value;
+  log(`C: đổi giờ nhắc mục ${k} → "${it.remindSel}"${it.remindSel===it.remind?' (về giờ đề xuất)':''}`);
+  render();
+});
+/* Ô soạn tin: giữ chữ đang gõ khi giao diện vẽ lại; Enter = Gửi, Shift+Enter = xuống dòng */
+document.addEventListener('input', e=>{ if (e.target.id==='cinput') S.c.draft = e.target.value; });
+document.addEventListener('keydown', e=>{
+  if (e.target.id==='cinput' && e.key==='Enter' && !e.shiftKey){ e.preventDefault(); document.querySelector('[data-act=c-send]').click(); }
+});
+
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act, id = +el.dataset.id, k = el.dataset.k;
+  const c = S.c;
+  switch(act){
+    /* điều hướng phiên thử */
+    case 'start': {
+      const n = +el.dataset.n;
+      Object.assign(S, {rotation:true, tester:n, order:ORDERS[n], idx:0, results:{}, replied:{}, log:[`Người thử ${n}: ${ORDERS[n].join(' → ')}`]});
+      if (S.order[0]==='C') startC(); else { goTo(S.order[0]); return; }
+      break; }
+    case 'begin': S.rotation=false; S.order=['C']; S.idx=0; S.log = ['Chỉ thử Phương án C']; startC(); break;
+    case 'next': goTo(S.order[S.idx]); return;
+    case 'reset':
+      if (S.screen==='run' && !confirm('Làm lại từ đầu? Mọi thao tác sẽ bị xóa.')) return;
+      stopTimers(); S = fresh(); break;
+    case 'finish': {
+      log(`Bấm "Xong" với ${S.todos.length} việc${c.sent.length ? ` + đã gửi ${c.sent.length} tin` : ''}`);
+      S.results.C = S.todos.map(t=>t.src);
+      S.replied.C = repliedNow();
+      stopTimers();
+      S.idx++;
+      if (S.rotation && S.idx < S.order.length){ S.screen = 'between'; break; }
+      S.screen = 'end'; S.log.push(S.rotation ? '— HẾT 3 PHƯƠNG ÁN —' : '— HẾT PHƯƠNG ÁN C —'); break; }
+
+    /* điều hướng trong ứng dụng */
+    case 'open': openChat(k, `Mở nhóm "${chatBy(k).name}"${S.read[k]?'':` (${unreadOf(chatBy(k)).length} tin chưa đọc)`}`); break;
+    case 'back': log('Về hộp thư'); S.view='inbox'; c.replyTo=null; break;
+    case 'todo': log('Mở "Việc của tôi"'); S.view='todo'; break;
+    case 'src': { const ch = chatOf(id); openChat(ch.k, `Xem tin gốc #${id} (${srcLabel(id)})`); S.hl=id; c.srcViews++; break; }
+    case 'undo': doUndo(); break;
+
+    /* Option C */
+    case 'c-ok': { const it = cItem(k); const ch = chatOf(it.src); const where = el.closest('.cstrip') ? 'ngay trong chat' : 'ở thẻ trợ lý';
+      const tid = cAdd(it); S.undo.push({type:'add', ids:[tid], cItems:[k]});
+      log(`C: duyệt mục ${k} ${where}${hasRemind(it) ? ` · ${it.remindSel}` : it.reply ? '' : ' · không nhắc'} (${cSecs(ch.k)}s sau khi thẻ hiện)`);
+      showToast(hasRemind(it) ? `Đã thêm · ⏰ ${it.remindSel.replace('Nhắc lúc ','')}` : 'Đã thêm vào Việc của tôi'); break; }
+    case 'c-skip': { const it = cItem(k); it.state='skipped'; S.undo.push({type:'skip', cItems:[k]});
+      log(`C: bỏ qua mục ${k} ${el.closest('.cstrip')?'ngay trong chat':'ở thẻ trợ lý'} (bỏ ★ tin #${it.src})`); showToast('Đã bỏ qua · bỏ dấu ★'); break; }
+    case 'c-okall': { const its = pendingOf(k).filter(i=>i.conf==='cao' && !i.reply);
+      const ids = its.map(cAdd);
+      S.undo.push({type:'add', ids, cItems:its.map(i=>i.k)});
+      log(`C: duyệt hàng loạt mục Cao ở "${chatBy(k).name}" (${its.map(i=>i.k).join(', ')}) — ${cSecs(k)}s sau khi thẻ hiện, đã mở nguồn ${c.srcViews} lần`);
+      showToast(`Đã thêm ${ids.length} mục`); break; }
+    case 'undo-item': { /* Hoàn tác riêng một mục đã duyệt / bỏ qua / trả lời */
+      const it = cItem(k); if (!it) break;
+      S.undo = S.undo.filter(u=>!(u.cItems||[]).includes(k) && u.k!==k);
+      if (it.state==='replied'){ const s = [...c.sent].reverse().find(x=>x.replyTo===it.src);
+        if (s) c.sent = c.sent.filter(x=>x!==s); it.state = it.prevState||'pending'; log(`C: thu hồi tin trả lời tin #${it.src}`); }
+      else if (it.state==='added'){ const td = S.todos.find(t=>t.src===it.src); if (td) S.todos = S.todos.filter(t=>t!==td); it.state='pending'; log(`C: hoàn tác mục ${k} (gỡ khỏi Việc của tôi)`); }
+      else { it.state='pending'; log(`C: hoàn tác bỏ qua mục ${k}`); }
+      S.toast = null; break; }
+    case 'c-reply': { const ch = chatOf(id); openChat(ch.k); c.replyTo=id; c.focus=true; S.hl=id;
+      log(`C: bấm "Tự trả lời" tin #${id} (${srcLabel(id)})`); break; }
+    case 'c-reply-cancel': c.replyTo=null; log('C: bỏ trích dẫn trả lời'); break;
+    case 'c-send': {
+      const v = ((document.getElementById('cinput')||{}).value || c.draft).trim();
+      if (!v) return;
+      const n = c.sent.length ? c.sent[c.sent.length-1].n+1 : 1;
+      const replyTo = c.replyTo;
+      c.sent.push({n, chat:S.chat, replyTo, text:v, t:'11:26'});
+      const it = replyTo ? cItemBySrc(replyTo) : null; let prev = null;
+      if (it && it.state!=='replied'){ prev = it.state; it.prevState = prev; it.state='replied'; }
+      S.undo.push({type:'reply', n, k: it && it.k, prev});
+      log(replyTo ? `C: tự gõ và gửi trả lời tin #${replyTo} (${v.length} ký tự)` : `Gửi tin trong "${chatBy(S.chat).name}" không trích dẫn (${v.length} ký tự)`);
+      c.replyTo=null; c.draft=''; S.hl='sent'+n; showToast('Đã gửi'); break; }
+    case 'c-collapse': A(k).collapsed=true; log(`C: thu gọn thẻ trợ lý ở "${chatBy(k).name}"`); break;
+    case 'c-expand': A(k).collapsed=false; log(`C: mở lại thẻ trợ lý ở "${chatBy(k).name}"`); break;
+    case 'c-off': { const a = A(k); clearTimeout(a.timer); a.status='off'; a.everOpened=true; a.starred=false; log(`C: tắt gợi ý tự động ở "${chatBy(k).name}" (bỏ hết ★)`); break; }
+    case 'c-on': { const a = A(k), ch = chatBy(k); a.status='ready'; a.starred=true;
+      if (!a.items.length){ const srcs = ch.msgs.map(m=>m.id); a.items = ITEMS.filter(i=>srcs.includes(i.src)).map(i=>({...i, state:'pending', remindSel:i.remind||null})); a.readyAt=Date.now(); }
+      log(`C: bật lại gợi ý ở "${ch.name}"`); break; }
+
+    /* Màn hình kết quả */
+    case 't-del': { const i = S.todos.findIndex(t=>t.id===id); const [td] = S.todos.splice(i,1); S.undo.push({type:'del', td, i}); log(`Kết quả: xóa việc (tin #${td.src})`); showToast('Đã xóa việc'); break; }
+    case 't-edit': S.todos.find(t=>t.id===id).editing = true; log('Kết quả: bấm Sửa'); break;
+    case 't-cancel': S.todos.find(t=>t.id===id).editing = false; break;
+    case 't-save': { const td = S.todos.find(t=>t.id===id); const v = document.getElementById('tedit'+id).value.trim();
+      if (v){ S.undo.push({type:'edit', id, prev:td.text}); td.text = v; } td.editing=false; log(`Kết quả: sửa chữ việc (tin #${td.src})`); break; }
+
+    case 'copylog': navigator.clipboard && navigator.clipboard.writeText(S.log.join('\n')); return;
+  }
+  render();
+});
+
+function doUndo(){
+  const u = S.undo.pop(); if (!u) return;
+  const setPending = ks => ks.forEach(k=>{ const it=cItem(k); if(it) it.state='pending'; });
+  if (u.type==='add'){ S.todos = S.todos.filter(t=>!u.ids.includes(t.id)); setPending(u.cItems||[]); }
+  else if (u.type==='skip') setPending(u.cItems);
+  else if (u.type==='del') S.todos.splice(u.i, 0, u.td);
+  else if (u.type==='edit'){ const td = S.todos.find(t=>t.id===u.id); if (td) td.text = u.prev; }
+  else if (u.type==='reply'){
+    S.c.sent = S.c.sent.filter(s=>s.n!==u.n);
+    if (u.k && u.prev!==null){ const it = cItem(u.k); if (it) it.state = u.prev; }
+  }
+  S.toast = null;
+  log('Bấm Hoàn tác');
+}
+
+/* ============ KHỞI ĐỘNG ============
+   - Đến từ option-a.html / option-b.html (luồng cả 3 phương án): nhận người thử / thứ tự / kết quả / nhật ký, chạy C ngay.
+   - Mở thẳng trang này: màn hình bắt đầu (chọn người thử, hoặc chỉ thử C). */
+const handoff = readHandoff();
+if (handoff && handoff.order && handoff.order[handoff.idx]==='C'){
+  Object.assign(S, {rotation:true, tester:handoff.tester, order:handoff.order, idx:handoff.idx,
+                    results:handoff.results||{}, replied:handoff.replied||{}, log:handoff.log||[]});
+  startC();
+}
+render();
+</script>
+</body>
+</html>

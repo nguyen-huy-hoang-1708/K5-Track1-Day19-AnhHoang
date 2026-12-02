@@ -6,7 +6,7 @@
 |---|---|
 | [three-option-design-sheet.md](three-option-design-sheet.md) | Comparison Contract, Distance Check, Human–AI Decision Table, annotation, kịch bản test |
 | [prototype-link.md](prototype-link.md) | Link vào 3 micro-prototype A/B/C |
-| [du-lieu-mau.md](du-lieu-mau.md) | Dữ liệu mẫu dùng chung cho A/B/C: 41 tin hư cấu, đáp án, canned AI output |
+| [du-lieu-mau.md](du-lieu-mau.md) | Dữ liệu mẫu dùng chung cho A/B/C: 3 nhóm chat, 47 tin chưa đọc hư cấu, đáp án, canned AI output |
 | `prototype-feedback-<MHV>.md` | Phiếu ghi phiên thử, mỗi người điều phối một file |
 | [group-feedback-synthesis.md](group-feedback-synthesis.md) | Tổng hợp 3 phiên, Next Change, Still Unproven |
 | [ai-support-log.md](ai-support-log.md) | Nhật ký dùng AI của cả nhóm |
@@ -50,7 +50,7 @@
 Ba option dùng chung một phần cố định:
 
 - **Người dùng:** "Minh", Nhóm 2.
-- **Tình huống:** 11:25, nhóm lớp có 41 tin chưa đọc.
+- **Tình huống:** 11:25, hộp thư có 47 tin chưa đọc ở 3 nhóm: nhóm lớp (41), Gia đình (3), Phòng trọ 12 (3).
 - **Nhiệm vụ:** tìm và lưu mọi việc của mình vào "Việc của tôi".
 - **Dữ liệu mẫu:** cùng một bộ fixture hư cấu.
 
@@ -58,9 +58,9 @@ Chi tiết từng option ở [three-option-design-sheet.md](three-option-design-
 
 | Option | Cơ chế | Mức tự trị của AI | Prototype |
 |---|---|---|---|
-| **A: Bộ lọc do user điều khiển** (Parking Lot #5) | User bật bộ lọc theo quy tắc cố định (nhắc tới tôi, từ lab coach, có giờ / hạn), tự đọc tin khớp rồi tự viết việc. Không có AI | Thấp: User-Led / No-Inference | [Option A](https://nguyen-huy-hoang-1708.github.io/K5-Track1-Day19-AnhHoang/prototype/?option=A) |
-| **B: Bản tóm tắt nháp** (Parking Lot #1) | User bấm "Tóm tắt". AI soạn nháp danh sách việc kèm độ chắc và link nguồn. User sửa, tick, bỏ tick, rồi Lưu | Trung bình: Co-creation | [Option B](https://nguyen-huy-hoang-1708.github.io/K5-Track1-Day19-AnhHoang/prototype/?option=B) |
-| **C: Trợ lý tự phát hiện và đề xuất** (Parking Lot #2) | AI tự đọc khi mở nhóm, đánh dấu ★ các tin liên quan, đề xuất thêm việc kèm giờ nhắc. User Duyệt, Bỏ qua hoặc Hoàn tác. AI không tự trả lời thay user | Cao: AI-initiated with review | [Option C](https://nguyen-huy-hoang-1708.github.io/K5-Track1-Day19-AnhHoang/prototype/?option=C) |
+| **A: Bộ lọc do user điều khiển** (Parking Lot #5) | User bật bộ lọc theo quy tắc cố định (nhắc tới tôi, từ lab coach, có giờ / hạn), tự đọc tin khớp rồi tự viết việc. Không có AI | Thấp: User-Led / No-Inference | [Option A](https://nguyen-huy-hoang-1708.github.io/K5-Track1-Day19-AnhHoang/prototype/option-a.html) |
+| **B: Bản tóm tắt nháp** (Parking Lot #1) | User bấm "Tóm tắt". AI soạn nháp danh sách việc kèm độ chắc và link nguồn. User sửa, tick, bỏ tick, rồi Lưu | Trung bình: Co-creation | [Option B](https://nguyen-huy-hoang-1708.github.io/K5-Track1-Day19-AnhHoang/prototype/option-b.html) |
+| **C: Trợ lý tự phát hiện và đề xuất** (Parking Lot #2) | AI tự đọc khi mở nhóm, đánh dấu ★ các tin liên quan, đề xuất thêm việc kèm giờ nhắc. User Duyệt, Bỏ qua hoặc Hoàn tác. AI không tự trả lời thay user | Cao: AI-initiated with review | [Option C](https://nguyen-huy-hoang-1708.github.io/K5-Track1-Day19-AnhHoang/prototype/option-c.html) |
 
 Link chạy cả 3 option theo thứ tự luân phiên: [prototype-link.md](prototype-link.md).
 

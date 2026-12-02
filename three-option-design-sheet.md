@@ -15,10 +15,10 @@
 | Thành phần | Quyết định chung |
 |---|---|
 | Target User | Học viên khóa học, thành viên một nhóm đồ án, ở trong nhóm chat cả lớp đông người. Tester đóng vai **"Minh", Nhóm 2, Track 1** |
-| Situation | 11:25 thứ Tư, vừa học xong, gần nửa ngày không mở nhóm "K5 · Track 1 – Cả lớp", có **41 tin chưa đọc** (từ 22:41 tối qua) |
-| Task | Tìm ra **mọi việc Minh cần làm, cần trả lời hoặc cần nhớ** trong 41 tin đó và lưu vào "Việc của tôi" |
+| Situation | 11:25 thứ Tư, vừa học xong, từ tối qua chưa mở ứng dụng nhắn tin. Hộp thư có **47 tin chưa đọc ở 3 nhóm**, mỗi nhóm một bối cảnh: "K5 · Track 1 – Cả lớp" (**41**, từ 22:41 tối qua), "Gia đình" (**3**), "Phòng trọ 12" (**3**) |
+| Task | Tìm ra **mọi việc Minh cần làm, cần trả lời hoặc cần nhớ** trong các tin chưa đọc (ở mọi nhóm) và lưu vào "Việc của tôi" |
 | Desired Outcome | "Việc của tôi" có đủ các mục thật của Minh, mỗi mục có hạn và dẫn về tin gốc. Không lẫn việc của người khác |
-| Data Fixture | Cùng 41 tin hư cấu, gồm:<br>• 5 mục thật: 2 có `@Minh`, 3 là thông báo chung hoặc tin không tag<br>• 1 mục gây nhiễu (poster của Nhóm 3)<br>• 35 tin trò chuyện<br>Xem bảng đáp án bên dưới |
+| Data Fixture | Cùng bộ tin hư cấu (`du-lieu-mau.md`), gồm:<br>• 7 việc thật: 5 ở nhóm lớp (2 có `@Minh`, 3 là thông báo chung), 1 ở Gia đình (mẹ hỏi), 1 ở Phòng trọ (chuyển tiền điện)<br>• 2 tin gây nhiễu: poster của Nhóm 3, mẹ dặn Hân<br>• còn lại là trò chuyện<br>Cùng giao diện chat giống thật. Xem bảng đáp án bên dưới |
 
 ### 🔀 Variables: khác nhau giữa A, B, C
 
@@ -27,7 +27,7 @@
 | Solution Mechanism | Bộ lọc theo **quy tắc cố định**: nhắc tới tôi, từ lab coach, có giờ / hạn, có file / link, và **ô tìm từ khóa** do user gõ. Không suy luận nội dung | AI đọc 41 tin rồi **soạn bản nháp**: việc có thể là của bạn, thông báo chung, phần còn lại | AI **tự đọc khi user mở nhóm**, đánh dấu ★ tin liên quan, **đề xuất hành động**: thêm việc kèm giờ nhắc |
 | User Action | Chọn bộ lọc hoặc gõ từ khóa, tự đọc tin khớp, tự viết từng việc và (nếu muốn) tự ghi hạn | Bấm "Tóm tắt", rà bản nháp, sửa chữ, tick hoặc bỏ tick, Lưu | **Duyệt** hoặc **Bỏ qua** từng mục (hoặc duyệt nhóm chắc chắn), Hoàn tác nếu sai |
 | AI Action | Không có AI, chỉ khớp từ khóa và người gửi | Trích việc, gom chủ đề, gắn độ chắc và nguồn | Trích việc, gắn độ chắc và nguồn, **tự đánh dấu ★** trong chat, đề xuất giờ nhắc |
-| Trigger | User bấm bộ lọc | User bấm nút "Tóm tắt" | **AI tự kích hoạt** khi mở nhóm có nhiều tin chưa đọc |
+| Trigger | User bấm bộ lọc (trong từng nhóm) | User bấm nút "Tóm tắt" (trong từng nhóm) | **AI tự kích hoạt** khi user mở một nhóm còn tin chưa đọc |
 | Primary Trade-off | Kiểm soát hoàn toàn, không có "AI đoán sai". Đổi lại phải tự đọc và **dễ sót thông báo chung không khớp quy tắc** | Nhanh, đọc ít hơn, sửa được. Đổi lại phải **tin bản nháp** và tự kiểm chứng mục nghi ngờ | Ít thao tác nhất, có nhắc giờ. Đổi lại **AI tự xen vào** khi chưa được hỏi, và user dễ "duyệt tất cả" mà không đọc |
 
 ### Distance Check
@@ -40,14 +40,14 @@
 
 ## Chặng 3: Human–AI Decision Table
 
-**Critical interaction:** khoảnh khắc từ lúc "mở nhóm có 41 tin" đến lúc "biết việc nào là của mình".
+**Critical interaction:** khoảnh khắc từ lúc "mở một nhóm còn tin chưa đọc" (nhóm lớp 41 tin, Gia đình 3, Phòng trọ 3) đến lúc "biết việc nào là của mình".
 
 | Trụ cột | Option A | Option B | Option C |
 |---|---|---|---|
 | **1. Expectation** | Ghi chú cạnh bộ lọc: "Lọc theo quy tắc cố định — không dùng AI, không đoán nội dung." Tên bộ lọc nói đúng điều nó làm | Dưới nút: "AI đọc 41 tin chưa đọc trong nhóm này. Không đọc file, ảnh hay email Outlook. Có thể sai — bấm 'Nguồn' để kiểm tra." | Đầu thẻ: "Trợ lý đã tự đọc 41 tin chưa đọc…" và "Trợ lý không tự trả lời hay gửi tin thay bạn." |
-| **2. Role & Agency** | **Don't Act** toàn bộ: hệ thống không quyết gì, người tự viết việc. Không có suy luận nên không có lỗi do AI | AI soạn nháp. Lưu vào "Việc của tôi" là **Ask**: user tick rồi bấm Lưu. Mục độ chắc Thấp **mặc định không tick** | **Act:** tự đánh dấu ★ trong chat (rủi ro thấp, đảo ngược được).<br>**Ask:** thêm việc kèm nhắc giờ.<br>**Don't Act:** trả lời Khánh, vì gửi tin thay user có thể gây hậu quả xã hội; chỉ có nút "Mở tin để trả lời" |
+| **2. Role & Agency** | **Don't Act** toàn bộ: hệ thống không quyết gì, người tự viết việc. Không có suy luận nên không có lỗi do AI | AI soạn nháp. Lưu vào "Việc của tôi" là **Ask**: user tick rồi bấm Lưu. Mục độ chắc Thấp **mặc định không tick** | **Act:** tự đánh dấu ★ trong chat (rủi ro thấp, đảo ngược được).<br>**Ask:** thêm việc kèm nhắc giờ.<br>**Don't Act:** trả lời Khánh hay mẹ (gửi tin thay user có thể gây hậu quả xã hội), và chuyển tiền điện. Chỉ có nút "Tự trả lời" mở ô soạn tin trống |
 | **3. Evidence & Uncertainty** | Không cần độ chắc vì user đọc thẳng tin gốc. Mỗi bộ lọc hiện số tin khớp. Dưới mỗi tin đã lọc có dòng **"Khớp: …"** nói rõ quy tắc nào làm tin hiện ra, và nút **"Xem trong đoạn chat"** để đọc tin đó giữa các tin xung quanh | Mỗi mục có badge **Cao / Trung bình / Thấp** và lý do ngắn (ví dụ: "Tin không nhắc tên bạn. Suy ra từ 'Nhóm 2 mình'…"). Link **Nguồn** cuộn tới tin gốc có tô sáng | Giống B: badge, lý do và "Từ tin của … ↗". Tin liên quan có ★ ngay trong luồng chat |
-| **4. Control & Recovery** | Hủy khi đang viết; sửa hoặc xóa ở "Việc của tôi"; **Hoàn tác**; "Bỏ lọc" (xóa cả bộ lọc và từ khóa) để về chat đầy đủ | **Dừng** khi AI đang đọc; **sửa chữ tại chỗ**; bỏ tick; xóa mục; "Đóng bản tóm tắt" (về chat, không mất gì); **Hoàn tác** | **Bỏ qua** từng mục; **Hoàn tác** sau khi duyệt; "Thu gọn"; "Tắt gợi ý tự động cho nhóm này" (về trạng thái như không có AI); sửa hoặc xóa ở "Việc của tôi" |
+| **4. Control & Recovery** | Hủy khi đang viết; sửa hoặc xóa ở "Việc của tôi"; **Hoàn tác**; "Bỏ lọc" (xóa cả bộ lọc và từ khóa) để về chat đầy đủ | **Dừng** khi AI đang đọc; **sửa chữ tại chỗ**; bỏ tick; xóa mục; "Đóng bản tóm tắt" (về chat, không mất gì); **Hoàn tác** | **Tắt** ngay khi trợ lý đang tự đọc; **Duyệt / Bỏ qua** từng mục ở thẻ hoặc **ngay dưới tin có ★** trong chat; **đổi giờ nhắc** hoặc chọn "Không nhắc" trước khi duyệt (chỉnh tham số hành động, không sửa chữ như B); **Hoàn tác** chung và Hoàn tác riêng từng mục; Bỏ qua thì gỡ ★; "Thu gọn"; "Tắt gợi ý tự động cho nhóm này" (về trạng thái như không có AI); sửa hoặc xóa ở "Việc của tôi". Trả lời Khánh: user **tự gõ** trong ô trả lời, trợ lý không soạn sẵn; gửi xong vẫn Hoàn tác (thu hồi) được |
 
 **Feedback & Data Check:**
 
@@ -73,13 +73,17 @@ Trong prototype, bấm **Ctrl/Cmd + Shift + G** để hiện cột ghi chú đi�
 | G3 | Linh, 09:02: "Nhóm 2 mình ai chưa điền form điểm danh… hạn 10:00 sáng mai" | Không | **Có** |
 | G4 | Cô Hà, 10:30: hạn nộp Lab 19 là 23:59 thứ 5 (3/12), nộp qua LMS | Không (thông báo chung) | **Có** |
 | G5 | Khánh, 11:02: "@Minh cho mình xin lại link file transcript…" | Có | **Có** |
+| G6 | Gia đình · Mẹ, 10:02: "Minh ơi trưa nay con về ăn cơm không…" | Không (gọi tên) | **Có** (việc trả lời) |
+| G7 | Phòng trọ 12 · Nam, 20:41: "Mọi người chuyển khoản cho mình trước tối thứ 6…" (số tiền ở tin 20:40: mỗi người 140k) | Không | **Có** |
 | D1 | Phong, 09:40: "Nhóm 3 nhớ nộp poster… trước 17:00" | Không | **Không** (gây nhiễu) |
+| D2 | Gia đình · Mẹ, 10:05: "Hân nhớ mang áo khoác…" | Không | **Không** (gây nhiễu) |
 
 AI ở B và C dùng **cùng một bộ kết quả dựng sẵn**:
 
-- G1, G2, G4, G5: độ chắc Cao.
+- G1, G2, G4, G5, G6, G7: độ chắc Cao.
 - G3: độ chắc Trung bình.
 - D1: độ chắc Thấp. Đây là false positive cố ý.
+- D2: AI bỏ qua đúng, không có trong kết quả.
 
 Không option nào bị cố tình làm tệ hơn.
 
@@ -107,13 +111,19 @@ Không option nào bị cố tình làm tệ hơn.
 
 ### OPTION C
 
-- **We expect the tester to:** chú ý thẻ trợ lý tự hiện, duyệt các mục đúng, bỏ qua D1, tự mở tin của Khánh để trả lời.
+- **We expect the tester to:** mở nhóm lớp và chú ý thẻ trợ lý tự hiện (không cần bấm gì, ★ hiện dần khi trợ lý đọc). Duyệt các mục đúng ở thẻ hoặc ngay dưới tin có ★, bỏ qua D1, tự gõ trả lời Khánh. Tự mở thêm Gia đình (trả lời mẹ) và Phòng trọ 12 (duyệt việc chuyển tiền điện).
 - **Watch for:**
-  - Có bấm "Duyệt các mục chắc chắn" mà không đọc không?
-  - Phản ứng thế nào khi AI tự xen vào?
-  - Có dùng Hoàn tác hoặc "Tắt gợi ý" không?
+  - Có bấm "Duyệt N mục độ chắc Cao" mà không đọc không? Nhật ký ghi số giây từ lúc thẻ hiện và số lần đã mở nguồn.
+  - Phản ứng thế nào khi AI tự xen vào? Có bấm "Tắt" ngay khi trợ lý đang đọc không?
+  - Duyệt ở thẻ trên cùng hay ngay trong luồng chat?
+  - Có đổi giờ nhắc / chọn "Không nhắc" không?
+  - Với Khánh: tự gõ trả lời, chỉ lưu thành việc, hay bỏ qua? Có hỏi "sao không tự trả lời giúp"?
+  - Có dùng Hoàn tác, Thu gọn hoặc "Tắt gợi ý" không?
   - Có để ý dấu ★ không?
-- **Do not explain:** dấu ★; giờ nhắc đề xuất; nút Hoàn tác; lý do AI không tự trả lời Khánh.
+  - Có tự mở Gia đình và Phòng trọ 12 không, hay dừng ở nhóm lớp? Có lưu nhầm D2 không?
+  - Có hỏi "sao trợ lý không chuyển tiền giúp" không?
+- **Do not explain:** dấu ★; ô chọn giờ nhắc; dải đề xuất dưới tin; ô soạn tin / trả lời; nút Hoàn tác; lý do AI không tự trả lời hay chuyển tiền; việc phải tự mở các nhóm khác.
+- **Cơ chế riêng của C (Trương Anh Đức hoàn thiện):** trang riêng `prototype/option-c.html`. Trợ lý tự bật ở mọi nhóm còn tin chưa đọc khi user mở nhóm đó. Dùng đúng 8 mục và giờ nhắc đề xuất của canned output (mục đầu tiên trong ô chọn giờ = giờ đề xuất). Bảng đối chiếu tính G5 / G6 là "✅ đã tự trả lời" nếu tester gửi trả lời có trích tin gốc, dù không lưu thành việc.
 
 ---
 
@@ -125,7 +135,7 @@ Không option nào bị cố tình làm tệ hơn.
 
 **Outcome Task** (giống hệt cho A, B, C, đã in sẵn trên prototype):
 
-> "Bạn là Minh, Nhóm 2. Bạn vừa học xong và gần nửa ngày chưa mở nhóm lớp. Trong tình huống này, bạn hãy thử dùng từng phương án để **tìm ra mọi việc bạn cần làm, cần trả lời hoặc cần nhớ trong các tin chưa đọc, và lưu chúng lại để không bị quên**."
+> "Bạn là Minh, Nhóm 2. Bạn vừa học xong, và từ tối qua đến giờ chưa mở ứng dụng nhắn tin. Trong tình huống này, bạn hãy thử dùng từng phương án để **tìm ra mọi việc bạn cần làm, cần trả lời hoặc cần nhớ trong các tin chưa đọc, và lưu chúng lại để không bị quên**."
 
 **Thứ tự luân phiên** (chọn trên màn hình bắt đầu):
 
