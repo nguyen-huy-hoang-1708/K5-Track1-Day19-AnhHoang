@@ -24,8 +24,8 @@
 
 | Tiêu chí | Option A: Bộ lọc do user điều khiển | Option B: Bản tóm tắt nháp | Option C: Trợ lý tự phát hiện và đề xuất |
 |---|---|---|---|
-| Solution Mechanism | Bộ lọc theo **quy tắc cố định**: nhắc tới tôi, từ lab coach, có giờ / hạn, có file / link. Không suy luận nội dung | AI đọc 41 tin rồi **soạn bản nháp**: việc có thể là của bạn, thông báo chung, phần còn lại | AI **tự đọc khi user mở nhóm**, đánh dấu ★ tin liên quan, **đề xuất hành động**: thêm việc kèm giờ nhắc |
-| User Action | Chọn bộ lọc, tự đọc tin khớp, tự viết từng việc | Bấm "Tóm tắt", rà bản nháp, sửa chữ, tick hoặc bỏ tick, Lưu | **Duyệt** hoặc **Bỏ qua** từng mục (hoặc duyệt nhóm chắc chắn), Hoàn tác nếu sai |
+| Solution Mechanism | Bộ lọc theo **quy tắc cố định**: nhắc tới tôi, từ lab coach, có giờ / hạn, có file / link, và **ô tìm từ khóa** do user gõ. Không suy luận nội dung | AI đọc 41 tin rồi **soạn bản nháp**: việc có thể là của bạn, thông báo chung, phần còn lại | AI **tự đọc khi user mở nhóm**, đánh dấu ★ tin liên quan, **đề xuất hành động**: thêm việc kèm giờ nhắc |
+| User Action | Chọn bộ lọc hoặc gõ từ khóa, tự đọc tin khớp, tự viết từng việc và (nếu muốn) tự ghi hạn | Bấm "Tóm tắt", rà bản nháp, sửa chữ, tick hoặc bỏ tick, Lưu | **Duyệt** hoặc **Bỏ qua** từng mục (hoặc duyệt nhóm chắc chắn), Hoàn tác nếu sai |
 | AI Action | Không có AI, chỉ khớp từ khóa và người gửi | Trích việc, gom chủ đề, gắn độ chắc và nguồn | Trích việc, gắn độ chắc và nguồn, **tự đánh dấu ★** trong chat, đề xuất giờ nhắc |
 | Trigger | User bấm bộ lọc | User bấm nút "Tóm tắt" | **AI tự kích hoạt** khi mở nhóm có nhiều tin chưa đọc |
 | Primary Trade-off | Kiểm soát hoàn toàn, không có "AI đoán sai". Đổi lại phải tự đọc và **dễ sót thông báo chung không khớp quy tắc** | Nhanh, đọc ít hơn, sửa được. Đổi lại phải **tin bản nháp** và tự kiểm chứng mục nghi ngờ | Ít thao tác nhất, có nhắc giờ. Đổi lại **AI tự xen vào** khi chưa được hỏi, và user dễ "duyệt tất cả" mà không đọc |
@@ -46,8 +46,8 @@
 |---|---|---|---|
 | **1. Expectation** | Ghi chú cạnh bộ lọc: "Lọc theo quy tắc cố định — không dùng AI, không đoán nội dung." Tên bộ lọc nói đúng điều nó làm | Dưới nút: "AI đọc 41 tin chưa đọc trong nhóm này. Không đọc file, ảnh hay email Outlook. Có thể sai — bấm 'Nguồn' để kiểm tra." | Đầu thẻ: "Trợ lý đã tự đọc 41 tin chưa đọc…" và "Trợ lý không tự trả lời hay gửi tin thay bạn." |
 | **2. Role & Agency** | **Don't Act** toàn bộ: hệ thống không quyết gì, người tự viết việc. Không có suy luận nên không có lỗi do AI | AI soạn nháp. Lưu vào "Việc của tôi" là **Ask**: user tick rồi bấm Lưu. Mục độ chắc Thấp **mặc định không tick** | **Act:** tự đánh dấu ★ trong chat (rủi ro thấp, đảo ngược được).<br>**Ask:** thêm việc kèm nhắc giờ.<br>**Don't Act:** trả lời Khánh, vì gửi tin thay user có thể gây hậu quả xã hội; chỉ có nút "Mở tin để trả lời" |
-| **3. Evidence & Uncertainty** | Không cần độ chắc vì user đọc thẳng tin gốc. Mỗi bộ lọc hiện số tin khớp | Mỗi mục có badge **Cao / Trung bình / Thấp** và lý do ngắn (ví dụ: "Tin không nhắc tên bạn. Suy ra từ 'Nhóm 2 mình'…"). Link **Nguồn** cuộn tới tin gốc có tô sáng | Giống B: badge, lý do và "Từ tin của … ↗". Tin liên quan có ★ ngay trong luồng chat |
-| **4. Control & Recovery** | Hủy khi đang viết; sửa hoặc xóa ở "Việc của tôi"; **Hoàn tác**; "Bỏ lọc" để về chat đầy đủ | **Dừng** khi AI đang đọc; **sửa chữ tại chỗ**; bỏ tick; xóa mục; "Đóng bản tóm tắt" (về chat, không mất gì); **Hoàn tác** | **Bỏ qua** từng mục; **Hoàn tác** sau khi duyệt; "Thu gọn"; "Tắt gợi ý tự động cho nhóm này" (về trạng thái như không có AI); sửa hoặc xóa ở "Việc của tôi" |
+| **3. Evidence & Uncertainty** | Không cần độ chắc vì user đọc thẳng tin gốc. Mỗi bộ lọc hiện số tin khớp. Dưới mỗi tin đã lọc có dòng **"Khớp: …"** nói rõ quy tắc nào làm tin hiện ra, và nút **"Xem trong đoạn chat"** để đọc tin đó giữa các tin xung quanh | Mỗi mục có badge **Cao / Trung bình / Thấp** và lý do ngắn (ví dụ: "Tin không nhắc tên bạn. Suy ra từ 'Nhóm 2 mình'…"). Link **Nguồn** cuộn tới tin gốc có tô sáng | Giống B: badge, lý do và "Từ tin của … ↗". Tin liên quan có ★ ngay trong luồng chat |
+| **4. Control & Recovery** | Hủy khi đang viết; sửa hoặc xóa ở "Việc của tôi"; **Hoàn tác**; "Bỏ lọc" (xóa cả bộ lọc và từ khóa) để về chat đầy đủ | **Dừng** khi AI đang đọc; **sửa chữ tại chỗ**; bỏ tick; xóa mục; "Đóng bản tóm tắt" (về chat, không mất gì); **Hoàn tác** | **Bỏ qua** từng mục; **Hoàn tác** sau khi duyệt; "Thu gọn"; "Tắt gợi ý tự động cho nhóm này" (về trạng thái như không có AI); sửa hoặc xóa ở "Việc của tôi" |
 
 **Feedback & Data Check:**
 
@@ -85,13 +85,15 @@ Không option nào bị cố tình làm tệ hơn.
 
 ### OPTION A
 
-- **We expect the tester to:** tự nhận ra hàng bộ lọc, bật một hoặc nhiều bộ lọc, đọc tin khớp, bấm "＋ Việc của tôi" và tự viết việc.
+- **We expect the tester to:** tự nhận ra hàng bộ lọc hoặc ô tìm từ khóa, bật một hoặc nhiều bộ lọc, đọc tin khớp, bấm "＋ Việc của tôi", tự viết việc và có thể ghi hạn.
 - **Watch for:**
   - Có bật "Có giờ / hạn" không? Nếu chỉ dùng "Nhắc tới tôi" sẽ sót G1, G3, G4.
   - Có lưu nhầm D1 không?
   - Có viết lại cho gọn không?
+  - Có tự nghĩ ra từ khóa (ví dụ "Nhóm 2") để tìm thông báo không tag không?
+  - Có đọc dòng "Khớp: …" hay bấm "Xem trong đoạn chat" không?
   - Mất bao lâu?
-- **Do not explain:** hàng bộ lọc; chữ "quy tắc cố định"; nút "＋ Việc của tôi"; việc bật được nhiều bộ lọc cùng lúc.
+- **Do not explain:** hàng bộ lọc; ô tìm từ khóa; dòng "Khớp"; ô Hạn; chữ "quy tắc cố định"; nút "＋ Việc của tôi"; việc bật được nhiều bộ lọc cùng lúc.
 
 ### OPTION B
 

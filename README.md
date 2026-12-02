@@ -6,6 +6,7 @@
 |---|---|
 | [three-option-design-sheet.md](three-option-design-sheet.md) | Comparison Contract, Distance Check, Human–AI Decision Table, annotation, kịch bản test |
 | [prototype-link.md](prototype-link.md) | Link vào 3 micro-prototype A/B/C |
+| [du-lieu-mau.md](du-lieu-mau.md) | Dữ liệu mẫu dùng chung cho A/B/C: 41 tin hư cấu, đáp án, canned AI output |
 | `prototype-feedback-<MHV>.md` | Phiếu ghi phiên thử, mỗi người điều phối một file |
 | [group-feedback-synthesis.md](group-feedback-synthesis.md) | Tổng hợp 3 phiên, Next Change, Still Unproven |
 | [ai-support-log.md](ai-support-log.md) | Nhật ký dùng AI của cả nhóm |

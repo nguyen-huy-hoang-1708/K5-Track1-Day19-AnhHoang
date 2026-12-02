@@ -10,5 +10,6 @@
 | 4 | Nguyễn Huy Hoàng | Claude (Anthropic) | Viết mã prototype HTML/CSS/JS | `prototype/index.html`: 3 option, màn hình kết quả, Hoàn tác, reset, link riêng từng option, cột ghi chú điều phối có nhật ký thao tác | ‹…› |
 | 5 | Nguyễn Huy Hoàng | Claude (Anthropic) | Soạn kịch bản test, rà câu dẫn dắt | Relevant Context Question, Outcome Task, annotation "Expect / Watch / Do not explain" | ‹…› |
 | 6 | Nguyễn Huy Hoàng | Claude (Anthropic) | Dựng khung file | Khung trống cho `prototype-feedback-*.md` và `group-feedback-synthesis.md`. **AI không điền** quan sát, quote, lựa chọn của tester hay Next Change | — |
+| 7 | Nguyễn Huy Hoàng | Claude (Anthropic) | Hoàn thiện Option A (option Hoàng phụ trách) theo bước phút 55–65 | Thêm ô tìm từ khóa, dòng "Khớp: …" (lý do tin hiện ra), nút "Xem trong đoạn chat", ô Hạn khi lưu việc; cập nhật design sheet tương ứng | ‹Hoàng ghi phần tự sửa / bác bỏ› |
 | | Trương Anh Đức | ‹…› | ‹…› | ‹…› | ‹…› |
 | | Nguyễn Hoàng Trung | ‹…› | ‹…› | ‹…› | ‹…› |

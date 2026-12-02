@@ -208,7 +208,7 @@ function fresh(){
 function freshOption(){
   return {
     view:'inbox', todos:[], undo:[], toast:null, hl:null, nextId:1, optT0:Date.now(), firstAction:false,
-    a:{filters:new Set(), editing:null, draft:''},
+    a:{filters:new Set(), editing:null, draft:'', due:'', q:''},
     b:{status:'idle', items:[], timer:null},
     c:{status:'off', items:[], collapsed:false, timer:null, starred:false},
   };
@@ -247,9 +247,17 @@ const FILTERS = [
   {k:'time',  label:'Có giờ / hạn', test:m => /\b\d{1,2}:\d{2}\b|\bhạn\b|\btrước \d/i.test(m.text)},
   {k:'file',  label:'Có file / link', test:m => !!m.file || m.text.includes('🔗')},
 ];
+const norm = t => t.normalize('NFC').toLowerCase();
+const aActive = () => S.a.filters.size>0 || !!S.a.q;
+/* Lý do một tin khớp (Evidence của Option A: hiện đúng quy tắc nào đã khớp) */
+function aReasons(m){
+  const r = FILTERS.filter(f => S.a.filters.has(f.k) && f.test(m)).map(f=>f.label);
+  if (S.a.q && norm(m.text).includes(norm(S.a.q))) r.push(`chứa "${S.a.q}"`);
+  return r;
+}
 function aMatches(m){
-  if (!S.a.filters.size) return true;
-  return FILTERS.some(f => S.a.filters.has(f.k) && f.test(m));
+  if (!aActive()) return true;
+  return aReasons(m).length>0;
 }
 
 /* ============ RENDER ============ */
@@ -342,9 +350,14 @@ function msgHtml(m, opts={}){
     <div class="txt">${fmtText(m.text)}</div>`;
   if (opts.add){
     const saved = S.todos.some(t=>t.src===m.id);
+    if (aActive()){
+      h += `<div class="why" style="font-size:12px;color:var(--muted);margin-top:3px">Khớp: ${esc(aReasons(m).join(' · '))}
+        · <button class="linkbtn" style="font-size:12px" data-act="a-ctx" data-id="${m.id}">Xem trong đoạn chat</button></div>`;
+    }
     if (S.a.editing===m.id){
       h += `<div class="editor"><div class="note" style="margin:0 0 4px">Viết việc cần làm (có thể sửa cho gọn):</div>
         <textarea id="aedit">${esc(S.a.draft)}</textarea>
+        <input id="adue" value="${esc(S.a.due)}" placeholder="Hạn / thời điểm (không bắt buộc), vd: 20:00 tối nay" style="width:100%;margin-top:6px;font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px">
         <div class="acts"><button class="btn small" data-act="a-cancel">Hủy</button><button class="btn small primary" data-act="a-save" data-id="${m.id}">Lưu vào Việc của tôi</button></div></div>`;
     } else {
       h += `<button class="addlink" data-act="a-add" data-id="${m.id}">${saved?'✓ Đã lưu · ＋ thêm nữa':'＋ Việc của tôi'}</button>`;
@@ -374,12 +387,16 @@ function chatScreen(){
 
 /* ---------- Option A ---------- */
 function chatA(){
-  const active = S.a.filters.size>0;
+  const active = aActive();
   const {h, shown} = chatList({add:true, noUnreadSep:active}, aMatches);
   return chatHeader() + `
   <div class="filterbar">
     <div class="chips">${FILTERS.map(f=>`<button class="pill ${S.a.filters.has(f.k)?'on':''}" data-act="a-filter" data-k="${f.k}">${f.label} (${MSGS.filter(f.test).length})</button>`).join('')}</div>
-    <div class="note">Lọc theo quy tắc cố định (tên, người gửi, giờ, từ "hạn") — không dùng AI, không đoán nội dung.
+    <div style="display:flex;gap:6px;margin-top:6px">
+      <input id="aq" value="${esc(S.a.q)}" placeholder="Tìm từ khóa trong tin chưa đọc…" style="flex:1;font:inherit;border:1px solid var(--line);border-radius:999px;padding:5px 10px">
+      <button class="pill" data-act="a-search">Tìm</button>
+    </div>
+    <div class="note">Lọc theo quy tắc cố định (tên, người gửi, giờ, từ "hạn", từ khóa bạn gõ) — không dùng AI, không đoán nội dung. Bật nhiều bộ lọc sẽ hiện tin khớp <i>bất kỳ</i> bộ lọc nào.
       ${active?`<br><b>Đang hiện ${shown}/41 tin.</b> <button class="linkbtn" data-act="a-clear">Bỏ lọc</button>`:''}</div>
   </div>
   <div class="scroll" id="chatscroll">${h || '<div class="empty">Không có tin nào khớp.</div>'}</div>`;
@@ -542,6 +559,11 @@ document.addEventListener('input', e=>{
   const k = e.target.dataset && e.target.dataset.edit;
   if (k){ const it = S.b.items.find(i=>i.k===k); if (it){ if (!it.edited) log(`B: sửa chữ mục ${k}`); it.text = e.target.innerText; it.edited = true; } }
   if (e.target.id==='aedit') S.a.draft = e.target.value;
+  if (e.target.id==='adue') S.a.due = e.target.value;
+});
+
+document.addEventListener('keydown', e=>{
+  if (e.target.id==='aq' && e.key==='Enter'){ e.preventDefault(); document.querySelector('[data-act=a-search]').click(); }
 });
 
 document.addEventListener('click', e=>{
@@ -570,14 +592,17 @@ document.addEventListener('click', e=>{
     /* A */
     case 'a-filter': S.a.filters.has(k) ? S.a.filters.delete(k) : S.a.filters.add(k);
       log(`A: ${S.a.filters.has(k)?'bật':'tắt'} bộ lọc "${FILTERS.find(f=>f.k===k).label}"`); break;
-    case 'a-clear': S.a.filters.clear(); log('A: bỏ lọc'); break;
-    case 'a-add': S.a.editing = id; S.a.draft = msg(id).text; log(`A: mở ô viết việc cho tin #${id}`); break;
+    case 'a-clear': S.a.filters.clear(); S.a.q=''; log('A: bỏ lọc'); break;
+    case 'a-search': { const v = (document.getElementById('aq')||{}).value||''; S.a.q = v.trim(); log(S.a.q?`A: tìm từ khóa "${S.a.q}"`:'A: xóa từ khóa'); break; }
+    case 'a-ctx': S.a.filters.clear(); S.a.q=''; S.hl=id; log(`A: xem tin #${id} trong đoạn chat`); break;
+    case 'a-add': S.a.editing = id; S.a.draft = msg(id).text; S.a.due=''; log(`A: mở ô viết việc cho tin #${id}`); break;
     case 'a-cancel': S.a.editing = null; log('A: hủy viết việc'); break;
     case 'a-save': {
       const txt = (document.getElementById('aedit')||{}).value || S.a.draft;
       if (!txt.trim()) return;
-      const td = addTodo(txt.trim(), id); S.undo.push({type:'add', ids:[td.id]});
-      log(`A: lưu việc từ tin #${id}${txt.trim()===msg(id).text?' (giữ nguyên chữ gốc)':' (đã sửa chữ)'}`);
+      const due = ((document.getElementById('adue')||{}).value || S.a.due).trim();
+      const td = addTodo(txt.trim(), id, due?{remind:'Hạn: '+due}:{}); S.undo.push({type:'add', ids:[td.id]});
+      log(`A: lưu việc từ tin #${id}${txt.trim()===msg(id).text?' (giữ nguyên chữ gốc)':' (đã sửa chữ)'}${due?` · hạn "${due}"`:''}`);
       S.a.editing = null; showToast('Đã thêm vào Việc của tôi'); break; }
 
     /* B */
