@@ -1,0 +1,127 @@
+# K5 · Track 1 · Lab ngày 19 — Nhóm AnhHoang
+
+> Three Prototypes, One Next Change. Thành viên: xem [TEAM.md](TEAM.md). Ngày 17: repo `K5-Track1-Day17-AnhHoang`.
+
+| File | Nội dung |
+|---|---|
+| [three-option-design-sheet.md](three-option-design-sheet.md) | Comparison Contract, Distance Check, Human–AI Decision Table, annotation, kịch bản test |
+| [prototype-link.md](prototype-link.md) | Link vào 3 micro-prototype A/B/C |
+| `prototype-feedback-<MHV>.md` | Phiếu ghi phiên thử, mỗi người điều phối một file |
+| [group-feedback-synthesis.md](group-feedback-synthesis.md) | Tổng hợp 3 phiên, Next Change, Still Unproven |
+| [ai-support-log.md](ai-support-log.md) | Nhật ký dùng AI của cả nhóm |
+
+---
+
+## 1. Case
+
+**Case 10: Tóm tắt nhóm chat chưa đọc** (Zalo / Messenger), giữ nguyên từ ngày 17.
+
+- **Solution directive gốc:** nút "Tóm tắt" cho nhóm chat có nhiều tin chưa đọc.
+- **Ngày 17:** nhóm đi ngược về pain và phỏng vấn 3 học viên:
+  - Nguyễn Việt Hưng, do Hoàng phỏng vấn.
+  - Nhài, do Trung phỏng vấn.
+  - Đặng Minh Thu, do Đức phỏng vấn.
+- **Ngày 19:** đưa 3 cách chia việc Người–AI cho chính 3 người đó thử.
+
+## 2. Hypothesis Problem
+
+**Insight làm điểm tựa (từ ngày 17):**
+
+- **Insight 1:** đọc và sàng lọc tốn 10–15 phút mỗi phiên; khi quá nhiều tin, user bỏ không đọc.
+- **Insight 3:** tin cần hành động thường là *thông báo chung* không tag riêng, nên `@tag` không đủ.
+
+**Hypothesis Problem [Nhóm chốt]:**
+
+> Khi **quay lại nhóm chat khóa học trên Zalo sau vài giờ không xem và thấy hàng chục đến hàng trăm tin chưa đọc** *(Situation)*, **học viên trong nhóm học tập đông người** *(User)* gặp khó khi **lọc ra những tin thực sự yêu cầu mình làm gì đó — việc được giao, câu hỏi cho mình, lịch và hạn** *(Job)*, bởi vì **các tin đó thường là thông báo chung không tag riêng và bị trộn lẫn với hỏi đáp, trò chuyện** *(Barrier)*, dẫn đến **mất 10–15 phút mỗi lần đọc kỹ để sàng lọc, hoặc bỏ không đọc và có lúc lỡ việc, lỡ lịch** *(Consequence)*.
+
+**Bằng chứng từ ngày 17** (trích nguyên văn từ Insight Summary):
+
+- Nhài: *"em nhận ra nó bằng cách phải đọc kỹ những cái tin nhắn đấy và em nghĩ là những cái đấy khiến em khá mất thời gian khi phải sàng lọc như thế"* (02:16)
+- Hưng: *"15 phút trong cái phiên đó để mình tìm kiếm lại những cái thông tin mà mình đã bỏ lỡ"* (01:42)
+- Thu: *"900 mấy tin nhắn / Thì mình cũng không dám đọc / Tại vì / Mở ra / Mình cũng chả hiểu gì"* (05:14–05:18)
+
+**Ẩn số buổi thử muốn trả lời:** khi có một lớp lọc hoặc tóm tắt, user có **tin kết quả mà không kéo lên đọc lại toàn bộ** không? Họ có **phát hiện được** khi kết quả sai hoặc thiếu không?
+
+**Chưa chứng minh và hôm nay cũng không chứng minh được:** ngày 17 chưa chứng minh được rằng việc bỏ sót có hậu quả là do tin bị lẫn trong chat. Pain A vẫn đang "chưa rõ".
+
+## 3. Three Solution Options
+
+Ba option dùng chung một phần cố định:
+
+- **Người dùng:** "Minh", Nhóm 2.
+- **Tình huống:** 11:25, nhóm lớp có 41 tin chưa đọc.
+- **Nhiệm vụ:** tìm và lưu mọi việc của mình vào "Việc của tôi".
+- **Dữ liệu mẫu:** cùng một bộ fixture hư cấu.
+
+Chi tiết từng option ở [three-option-design-sheet.md](three-option-design-sheet.md).
+
+| Option | Cơ chế | Mức tự trị của AI | Prototype |
+|---|---|---|---|
+| **A: Bộ lọc do user điều khiển** (Parking Lot #5) | User bật bộ lọc theo quy tắc cố định (nhắc tới tôi, từ lab coach, có giờ / hạn), tự đọc tin khớp rồi tự viết việc. Không có AI | Thấp: User-Led / No-Inference | [Option A](https://nguyen-huy-hoang-1708.github.io/K5-Track1-Day19-AnhHoang/prototype/?option=A) |
+| **B: Bản tóm tắt nháp** (Parking Lot #1) | User bấm "Tóm tắt". AI soạn nháp danh sách việc kèm độ chắc và link nguồn. User sửa, tick, bỏ tick, rồi Lưu | Trung bình: Co-creation | [Option B](https://nguyen-huy-hoang-1708.github.io/K5-Track1-Day19-AnhHoang/prototype/?option=B) |
+| **C: Trợ lý tự phát hiện và đề xuất** (Parking Lot #2) | AI tự đọc khi mở nhóm, đánh dấu ★ các tin liên quan, đề xuất thêm việc kèm giờ nhắc. User Duyệt, Bỏ qua hoặc Hoàn tác. AI không tự trả lời thay user | Cao: AI-initiated with review | [Option C](https://nguyen-huy-hoang-1708.github.io/K5-Track1-Day19-AnhHoang/prototype/?option=C) |
+
+Link chạy cả 3 option theo thứ tự luân phiên: [prototype-link.md](prototype-link.md).
+
+## 4. Đóng góp của từng thành viên
+
+> Mỗi người **tự viết** đoạn của mình. Đề cấm dùng AI viết thay phần này. Mỗi đoạn nêu:
+> - option mình phụ trách;
+> - phần mình đóng góp vào Human–AI Decision Table;
+> - việc mình hỗ trợ đồng đội;
+> - phiên thử mình điều phối.
+
+**Nguyễn Huy Hoàng — 2A202603366**
+
+‹Tự viết›
+
+**Trương Anh Đức — 2A202604096**
+
+‹Tự viết›
+
+**Nguyễn Hoàng Trung — 2A202603826**
+
+‹Tự viết›
+
+## 5. Dữ liệu kiểm thử & Bài học
+
+> Điền **sau** 3 phiên test thật. Chỉ tóm từ các phiếu ghi, không thêm điều tester không nói hoặc không làm.
+
+| Phiên | Người điều phối | Tester (đã phỏng vấn ngày 17) | Thứ tự | Phiếu ghi | Dữ kiện quan sát chính |
+|---|---|---|---|---|---|
+| 1 | Nguyễn Huy Hoàng | Nguyễn Việt Hưng | A → B → C | [prototype-feedback-2A202603366.md](prototype-feedback-2A202603366.md) | ‹…› |
+| 2 | Nguyễn Hoàng Trung | Nhài | B → C → A | [prototype-feedback-2A202603826.md](prototype-feedback-2A202603826.md) | ‹…› |
+| 3 | Trương Anh Đức | Đặng Minh Thu | C → A → B | [prototype-feedback-2A202604096.md](prototype-feedback-2A202604096.md) | ‹…› |
+
+**Bảng tổng hợp 3 phiên:** chép từ [group-feedback-synthesis.md](group-feedback-synthesis.md).
+
+| Nội dung | Hưng | Nhài | Thu | Pattern / đối lập |
+|---|---|---|---|---|
+| First Action | | | | |
+| Major Breakdown | | | | |
+| Control Taken | | | | |
+| Selected Option | | | | |
+| Key Trade-off | | | | |
+
+- **Next Change (duy nhất):** ‹…›
+- **Dữ kiện dẫn tới quyết định:** ‹…›
+- **Still Unproven:** ‹…›
+
+## 6. AI Support Log
+
+Chi tiết ở [ai-support-log.md](ai-support-log.md).
+
+**Nguyễn Huy Hoàng dùng Claude (Anthropic) để:**
+
+- nháp Hypothesis Problem;
+- nháp bảng 3 option và Decision Table;
+- sinh 41 tin nhắn hư cấu và kết quả AI dựng sẵn (canned output);
+- viết mã prototype HTML;
+- soạn kịch bản test;
+- dựng khung trống cho các phiếu ghi.
+
+**AI không viết:** quan sát của tester, quote, Next Change, phần đóng góp cá nhân.
+
+**Phần nhóm đã tự sửa hoặc bác bỏ:** ‹Nhóm điền sau khi rà lại›
+
+**Đức và Trung:** ‹tự khai nếu có dùng AI›

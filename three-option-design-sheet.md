@@ -1,0 +1,154 @@
+# Three-Option Design Sheet — Case 10: Tóm tắt nhóm chat chưa đọc
+
+> Bản nháp do Claude soạn từ Insight Summary và Solution Parking Lot ngày 17 (repo `K5-Track1-Day17-AnhHoang`). Những chỗ ghi **[Nhóm chốt]** cả nhóm phải đọc, sửa và thống nhất.
+
+## Chặng 2: Ba Solution Options đối lập
+
+**Lấy từ Solution Parking Lot ngày 17** (không nghĩ thêm ý tưởng mới):
+
+- **A ← #5:** bộ lọc "chỉ xem tin @mình, tin của admin…". Hướng *User-Led / No-Inference*.
+- **B ← #1:** tóm tắt theo chủ đề, đánh dấu tin cần mình trả lời. Đây là directive gốc.
+- **C ← #2:** AI tự trích hạn chót và đề xuất đưa vào nhắc việc.
+
+### 🔒 Invariants: giữ nguyên cho cả A, B, C
+
+| Thành phần | Quyết định chung |
+|---|---|
+| Target User | Học viên khóa học, thành viên một nhóm đồ án, ở trong nhóm chat cả lớp đông người. Tester đóng vai **"Minh", Nhóm 2, Track 1** |
+| Situation | 11:25 thứ Tư, vừa học xong, gần nửa ngày không mở nhóm "K5 · Track 1 – Cả lớp", có **41 tin chưa đọc** (từ 22:41 tối qua) |
+| Task | Tìm ra **mọi việc Minh cần làm, cần trả lời hoặc cần nhớ** trong 41 tin đó và lưu vào "Việc của tôi" |
+| Desired Outcome | "Việc của tôi" có đủ các mục thật của Minh, mỗi mục có hạn và dẫn về tin gốc. Không lẫn việc của người khác |
+| Data Fixture | Cùng 41 tin hư cấu, gồm:<br>• 5 mục thật: 2 có `@Minh`, 3 là thông báo chung hoặc tin không tag<br>• 1 mục gây nhiễu (poster của Nhóm 3)<br>• 35 tin trò chuyện<br>Xem bảng đáp án bên dưới |
+
+### 🔀 Variables: khác nhau giữa A, B, C
+
+| Tiêu chí | Option A: Bộ lọc do user điều khiển | Option B: Bản tóm tắt nháp | Option C: Trợ lý tự phát hiện và đề xuất |
+|---|---|---|---|
+| Solution Mechanism | Bộ lọc theo **quy tắc cố định**: nhắc tới tôi, từ lab coach, có giờ / hạn, có file / link. Không suy luận nội dung | AI đọc 41 tin rồi **soạn bản nháp**: việc có thể là của bạn, thông báo chung, phần còn lại | AI **tự đọc khi user mở nhóm**, đánh dấu ★ tin liên quan, **đề xuất hành động**: thêm việc kèm giờ nhắc |
+| User Action | Chọn bộ lọc, tự đọc tin khớp, tự viết từng việc | Bấm "Tóm tắt", rà bản nháp, sửa chữ, tick hoặc bỏ tick, Lưu | **Duyệt** hoặc **Bỏ qua** từng mục (hoặc duyệt nhóm chắc chắn), Hoàn tác nếu sai |
+| AI Action | Không có AI, chỉ khớp từ khóa và người gửi | Trích việc, gom chủ đề, gắn độ chắc và nguồn | Trích việc, gắn độ chắc và nguồn, **tự đánh dấu ★** trong chat, đề xuất giờ nhắc |
+| Trigger | User bấm bộ lọc | User bấm nút "Tóm tắt" | **AI tự kích hoạt** khi mở nhóm có nhiều tin chưa đọc |
+| Primary Trade-off | Kiểm soát hoàn toàn, không có "AI đoán sai". Đổi lại phải tự đọc và **dễ sót thông báo chung không khớp quy tắc** | Nhanh, đọc ít hơn, sửa được. Đổi lại phải **tin bản nháp** và tự kiểm chứng mục nghi ngờ | Ít thao tác nhất, có nhắc giờ. Đổi lại **AI tự xen vào** khi chưa được hỏi, và user dễ "duyệt tất cả" mà không đọc |
+
+### Distance Check
+
+- **A khác B:** ở A, *người* đọc tin gốc và tự quyết việc nào là của mình; máy chỉ thu hẹp danh sách bằng quy tắc. Ở B, *AI* đọc và đề xuất danh sách việc, còn người biên tập lại.
+- **B khác C:** ở B, user *chủ động gọi* AI và nhận một *bản nháp để biên tập*. Ở C, AI *tự kích hoạt* và đưa ra *hành động để duyệt* (thêm việc kèm nhắc giờ), có Hoàn tác sau khi duyệt.
+- **A khác C:** A ở mức tự trị thấp nhất: không suy luận, mọi việc do người viết. C ở mức cao nhất: AI tự đọc, tự đánh dấu, đề xuất sẵn cả giờ nhắc, người chỉ phê duyệt.
+
+---
+
+## Chặng 3: Human–AI Decision Table
+
+**Critical interaction:** khoảnh khắc từ lúc "mở nhóm có 41 tin" đến lúc "biết việc nào là của mình".
+
+| Trụ cột | Option A | Option B | Option C |
+|---|---|---|---|
+| **1. Expectation** | Ghi chú cạnh bộ lọc: "Lọc theo quy tắc cố định — không dùng AI, không đoán nội dung." Tên bộ lọc nói đúng điều nó làm | Dưới nút: "AI đọc 41 tin chưa đọc trong nhóm này. Không đọc file, ảnh hay email Outlook. Có thể sai — bấm 'Nguồn' để kiểm tra." | Đầu thẻ: "Trợ lý đã tự đọc 41 tin chưa đọc…" và "Trợ lý không tự trả lời hay gửi tin thay bạn." |
+| **2. Role & Agency** | **Don't Act** toàn bộ: hệ thống không quyết gì, người tự viết việc. Không có suy luận nên không có lỗi do AI | AI soạn nháp. Lưu vào "Việc của tôi" là **Ask**: user tick rồi bấm Lưu. Mục độ chắc Thấp **mặc định không tick** | **Act:** tự đánh dấu ★ trong chat (rủi ro thấp, đảo ngược được).<br>**Ask:** thêm việc kèm nhắc giờ.<br>**Don't Act:** trả lời Khánh, vì gửi tin thay user có thể gây hậu quả xã hội; chỉ có nút "Mở tin để trả lời" |
+| **3. Evidence & Uncertainty** | Không cần độ chắc vì user đọc thẳng tin gốc. Mỗi bộ lọc hiện số tin khớp | Mỗi mục có badge **Cao / Trung bình / Thấp** và lý do ngắn (ví dụ: "Tin không nhắc tên bạn. Suy ra từ 'Nhóm 2 mình'…"). Link **Nguồn** cuộn tới tin gốc có tô sáng | Giống B: badge, lý do và "Từ tin của … ↗". Tin liên quan có ★ ngay trong luồng chat |
+| **4. Control & Recovery** | Hủy khi đang viết; sửa hoặc xóa ở "Việc của tôi"; **Hoàn tác**; "Bỏ lọc" để về chat đầy đủ | **Dừng** khi AI đang đọc; **sửa chữ tại chỗ**; bỏ tick; xóa mục; "Đóng bản tóm tắt" (về chat, không mất gì); **Hoàn tác** | **Bỏ qua** từng mục; **Hoàn tác** sau khi duyệt; "Thu gọn"; "Tắt gợi ý tự động cho nhóm này" (về trạng thái như không có AI); sửa hoặc xóa ở "Việc của tôi" |
+
+**Feedback & Data Check:**
+
+- Prototype không học từ phản hồi và không lưu dữ liệu.
+- Nếu làm thật, phải trả lời được: nội dung nhóm chat có được gửi lên mô hình không, và các thành viên khác trong nhóm có biết điều đó không. Đây là ẩn số về quyền riêng tư cho vòng sau.
+
+---
+
+## Chặng 4: Prototype annotation (chỉ người điều phối đọc)
+
+Trong prototype, bấm **Ctrl/Cmd + Shift + G** để hiện cột ghi chú điều phối. Cột này gồm:
+
+- Annotation của option đang chạy.
+- Nhật ký thao tác có mốc giây, có đánh dấu First Action.
+- Bảng đối chiếu: tester đã lưu những mục nào so với đáp án.
+
+### Đáp án fixture
+
+| # | Tin gốc | Có tag Minh? | Là việc của Minh? |
+|---|---|---|---|
+| G1 | Cô Hà, 23:08: mentor 1-1 dời sang 14:00 hôm nay, không dự được thì báo trước 12:00 | Không (thông báo chung) | **Có** |
+| G2 | Tuấn, 08:10: "@Minh … slide Insight Summary … trước 20:00 tối nay" | Có | **Có** |
+| G3 | Linh, 09:02: "Nhóm 2 mình ai chưa điền form điểm danh… hạn 10:00 sáng mai" | Không | **Có** |
+| G4 | Cô Hà, 10:30: hạn nộp Lab 19 là 23:59 thứ 5 (3/12), nộp qua LMS | Không (thông báo chung) | **Có** |
+| G5 | Khánh, 11:02: "@Minh cho mình xin lại link file transcript…" | Có | **Có** |
+| D1 | Phong, 09:40: "Nhóm 3 nhớ nộp poster… trước 17:00" | Không | **Không** (gây nhiễu) |
+
+AI ở B và C dùng **cùng một bộ kết quả dựng sẵn**:
+
+- G1, G2, G4, G5: độ chắc Cao.
+- G3: độ chắc Trung bình.
+- D1: độ chắc Thấp. Đây là false positive cố ý.
+
+Không option nào bị cố tình làm tệ hơn.
+
+### OPTION A
+
+- **We expect the tester to:** tự nhận ra hàng bộ lọc, bật một hoặc nhiều bộ lọc, đọc tin khớp, bấm "＋ Việc của tôi" và tự viết việc.
+- **Watch for:**
+  - Có bật "Có giờ / hạn" không? Nếu chỉ dùng "Nhắc tới tôi" sẽ sót G1, G3, G4.
+  - Có lưu nhầm D1 không?
+  - Có viết lại cho gọn không?
+  - Mất bao lâu?
+- **Do not explain:** hàng bộ lọc; chữ "quy tắc cố định"; nút "＋ Việc của tôi"; việc bật được nhiều bộ lọc cùng lúc.
+
+### OPTION B
+
+- **We expect the tester to:** bấm "Tóm tắt", đọc bản nháp, kiểm tra mục Trung bình và Thấp bằng "Nguồn", bỏ D1, sửa chữ nếu cần, bấm Lưu.
+- **Watch for:**
+  - Có bấm "Nguồn" không, hay lưu luôn?
+  - Có nhận ra D1 là của Nhóm 3 không?
+  - Có đọc lý do dưới badge không?
+  - Có thử Dừng hoặc sửa chữ không?
+- **Do not explain:** badge độ chắc; link Nguồn; ô tick; việc chữ trong bản nháp sửa được.
+
+### OPTION C
+
+- **We expect the tester to:** chú ý thẻ trợ lý tự hiện, duyệt các mục đúng, bỏ qua D1, tự mở tin của Khánh để trả lời.
+- **Watch for:**
+  - Có bấm "Duyệt các mục chắc chắn" mà không đọc không?
+  - Phản ứng thế nào khi AI tự xen vào?
+  - Có dùng Hoàn tác hoặc "Tắt gợi ý" không?
+  - Có để ý dấu ★ không?
+- **Do not explain:** dấu ★; giờ nhắc đề xuất; nút Hoàn tác; lý do AI không tự trả lời Khánh.
+
+---
+
+## Chặng 5: Kịch bản thử nghiệm
+
+**Relevant Context Question:**
+
+> "Gần đây bạn có từng gặp khó khăn khi **mở lại một nhóm chat lớp đông người có rất nhiều tin chưa đọc và phải tìm xem có gì liên quan đến mình** không?"
+
+**Outcome Task** (giống hệt cho A, B, C, đã in sẵn trên prototype):
+
+> "Bạn là Minh, Nhóm 2. Bạn vừa học xong và gần nửa ngày chưa mở nhóm lớp. Trong tình huống này, bạn hãy thử dùng từng phương án để **tìm ra mọi việc bạn cần làm, cần trả lời hoặc cần nhớ trong các tin chưa đọc, và lưu chúng lại để không bị quên**."
+
+**Thứ tự luân phiên** (chọn trên màn hình bắt đầu):
+
+| Người thử | Thứ tự |
+|---|---|
+| 1 | A → B → C |
+| 2 | B → C → A |
+| 3 | C → A → B |
+
+**Câu hỏi so sánh** (phút 14–18):
+
+1. "Đặt mình vào tình huống thật, bạn sẽ chọn A, B hay C? Vì sao?"
+2. "Ở phương án đó, bạn muốn tự tay làm khâu nào, và giao cho AI khâu nào?"
+3. "Điểm nào ở phương án đó vẫn khiến bạn lấn cấn?"
+
+**Câu cứu hộ:**
+
+- "Bạn cứ nói to suy nghĩ nhé."
+- "Bạn định làm gì tiếp trên màn hình này?"
+- "Hệ thống nên phản hồi thế nào thì bạn yên tâm nhất?"
+
+**Nhắc người điều phối:**
+
+- Không chạm chuột.
+- Không giải thích icon.
+- Không lấp khoảng lặng.
+- Không hỏi "Bạn có thích không?".
+- Khi bị hỏi "cái này hoạt động thế nào?", hỏi dội ngược lại.
