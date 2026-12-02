@@ -15,7 +15,7 @@
 
 ## 1. Case
 
-**Case 10: Tóm tắt nhóm chat chưa đọc** (Zalo / Messenger), giữ nguyên từ ngày 17.
+**Case mở: Tóm tắt nhóm chat chưa đọc**, giữ nguyên từ ngày 17.
 
 - **Solution directive gốc:** nút "Tóm tắt" cho nhóm chat có nhiều tin chưa đọc.
 - **Ngày 17:** nhóm đi ngược về pain và phỏng vấn 3 học viên:
