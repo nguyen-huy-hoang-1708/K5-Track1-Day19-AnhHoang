@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype Lab 19 · Phương án B</title>
+<!--
+  OPTION B — Bản tóm tắt nháp (Co-creation / Mức tự trị trung bình)
+  Người phụ trách: Nguyễn Hoàng Trung (2A202603826)
+  Nguồn ý tưởng: Solution Parking Lot ngày 17, #1.
+
+  Trang độc lập, tự chứa: màn hình bắt đầu (chọn người thử / thứ tự luân phiên), hộp thư 3 nhóm,
+  tương tác B, "Việc của tôi", reset và cột ghi chú điều phối (?ghichu=1 hoặc Ctrl/Cmd + Shift + G).
+  - Chạy cả 3 phương án: chọn "Người thử 1/2/3". Tới lượt A hoặc C, trang chuyển sang option-a.html / option-c.html
+    (mang theo người thử, thứ tự, kết quả, nhật ký trong đường dẫn, sau #k5=). Quy ước chung: prototype/yeu-cau-format-option.md.
+  - Chỉ thử B: bấm "Chỉ thử Phương án B".
+
+  GIỮ ĐÚNG 70% DÙNG CHUNG: CHATS / MSGS / GD_MSGS / PT_MSGS / TRUTH / ITEMS chép nguyên từ option-c.html (du-lieu-mau.md).
+  Không tự thêm hay sửa tin ở đây. Nếu nhóm sửa dữ liệu thì sửa đồng thời du-lieu-mau.md và cả option-a/b/c.html.
+
+  PHẦN RIÊNG B (30%): mọi thứ trong khối "OPTION B — TƯƠNG TÁC THEN CHỐT".
+  - User chủ động bấm "✨ Tóm tắt n tin chưa đọc" trong từng nhóm (41 / 3 / 3) → có nút "■ Dừng" khi AI đang đọc.
+  - AI soạn bản nháp gồm danh sách việc (kèm badge độ chắc, lý do, link Nguồn), "Thông báo chung khác" và "Phần còn lại" theo từng nhóm.
+  - User là người biên tập: sửa chữ trực tiếp tại chỗ, tick / bỏ tick (mục độ chắc Thấp mặc định không tick), xóa mục (Hoàn tác được), Đóng / Mở lại mà không mất chỉnh sửa, rồi chủ động bấm Lưu vào "Việc của tôi".
+  - Don't Act: B không tự trả lời tin (i3, i7) và không tự chuyển tiền (i8); chỉ cho phép lưu thành việc hoặc tự gõ trong ô soạn tin.
+-->
+<style>
+  :root{
+    --bg:#eef0f3; --panel:#fff; --ink:#1d2330; --muted:#6b7280; --line:#e3e6eb;
+    --accent:#2563eb; --accent-soft:#e8f0fe; --me:#d6e9ff; --warn:#b45309; --warn-soft:#fef3c7;
+    --ok:#15803d; --ok-soft:#dcfce7; --bad:#b91c1c; --bad-soft:#fee2e2; --hl:#fff3a3;
+    --brand:#1a6dff; --chatbg:#e4e9ef;
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:14px}
+  button{font:inherit;cursor:pointer}
+  .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;align-items:flex-start;padding:16px}
+  .stage{width:420px;flex:none}
+  .taskbar{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;line-height:1.45}
+  .taskbar .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .taskbar b.opt{font-size:13px;background:var(--ink);color:#fff;border-radius:6px;padding:2px 8px}
+  .linkbtn{background:none;border:none;color:var(--accent);padding:0;font-size:13px}
+
+  /* ---------- Khung điện thoại ---------- */
+  .phone{background:var(--panel);border:1px solid var(--line);border-radius:26px;height:740px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.08);position:relative}
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:7px 18px 3px;font-size:12px;font-weight:600;background:var(--brand);color:#fff}
+  .top{display:flex;align-items:center;gap:8px;padding:8px 12px 10px;background:var(--brand);color:#fff;min-height:52px}
+  .top h2{font-size:15px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .sub{font-size:11.5px;color:#dbe7ff;font-weight:normal}
+  .top .x{color:#fff;font-size:22px;line-height:1}
+  .top .ico{opacity:.85;font-size:15px}
+  .pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font-size:12.5px;white-space:nowrap}
+  .top .pill{background:rgba(255,255,255,.2);border-color:transparent;color:#fff}
+  .searchbar{flex:1;background:rgba(255,255,255,.2);color:#e6efff;border-radius:8px;padding:6px 10px;font-size:13px}
+  .tabs{display:flex;gap:18px;padding:8px 14px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .tabs span{padding-bottom:6px}
+  .tabs .on{border-bottom:2px solid var(--brand);color:var(--ink);font-weight:600}
+  .scroll{flex:1;overflow:auto;padding:10px 12px}
+  .chatarea{background:var(--chatbg);padding:6px 10px 12px}
+
+  /* ---------- Hộp thư ---------- */
+  .inbox-item{display:flex;gap:11px;align-items:center;padding:11px 8px;border-bottom:1px solid #f0f2f5;cursor:pointer}
+  .inbox-item:hover{background:#f7f8fa}
+  .avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:none;font-size:14px}
+  .avatar.sm{width:34px;height:34px;font-size:12px}
+  .inbox-item .meta{flex:1;min-width:0}
+  .inbox-item .name{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .inbox-item .prev{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .inbox-item.unread .name,.inbox-item.unread .prev{font-weight:700;color:var(--ink)}
+  .inbox-item .when{font-size:11.5px;color:var(--muted);text-align:right}
+  .badge{background:#ef4444;color:#fff;border-radius:999px;padding:1px 7px;font-size:11.5px;font-weight:700;display:inline-block;margin-top:4px}
+  .aichip{font-size:11px;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:0 5px;margin-left:4px;font-weight:600}
+
+  /* ---------- Bong bóng chat ---------- */
+  .daysep,.unreadsep{text-align:center;margin:12px 0 6px}
+  .daysep span{background:rgba(30,41,59,.28);color:#fff;font-size:11px;border-radius:999px;padding:2px 10px}
+  .unreadsep span{background:#fff;color:var(--brand);font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 12px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .row-msg{display:flex;gap:7px;align-items:flex-start;margin-top:3px}
+  .row-msg.first{margin-top:10px}
+  .av{width:30px;height:30px;border-radius:50%;flex:none;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .av.hide{visibility:hidden}
+  .bwrap{max-width:80%;min-width:0}
+  .bname{font-size:11.5px;color:#64748b;margin:0 0 2px 3px}
+  .bname .admin{background:var(--warn-soft);color:var(--warn);border-radius:4px;padding:0 5px;margin-left:4px;font-weight:600;font-size:10.5px}
+  .bubble{background:#fff;border-radius:4px 14px 14px 14px;padding:6px 10px 4px;box-shadow:0 1px 1px rgba(0,0,0,.07);position:relative;transition:background .6s;line-height:1.4;word-wrap:break-word}
+  .row-msg:not(.first) .bubble{border-radius:14px}
+  .bubble .btime{font-size:10.5px;color:#94a3b8;margin-top:2px}
+  .bubble .mention{color:var(--brand);font-weight:600}
+  .bubble .linktext{color:var(--brand);text-decoration:underline}
+  .bubble.starred{box-shadow:0 0 0 2px #fbbf24}
+  .bstar{position:absolute;top:-9px;right:-7px;background:#f59e0b;color:#fff;border-radius:999px;font-size:10px;font-weight:700;padding:1px 6px;white-space:nowrap}
+  .row-msg.flash .bubble{background:var(--hl)}
+  .row-msg.mine{justify-content:flex-end}
+  .row-msg.mine .bubble{background:var(--me);border-radius:14px 4px 14px 14px}
+  .filecard{display:flex;gap:8px;align-items:center;padding:2px 0}
+  .fileicon{background:#ef4444;color:#fff;border-radius:6px;font-size:10px;font-weight:700;padding:9px 6px}
+  .quote{font-size:12px;color:var(--muted);border-left:3px solid var(--brand);padding-left:6px;line-height:1.35;margin-bottom:3px}
+  .composer{display:flex;gap:6px;align-items:flex-end;padding:8px 10px;border-top:1px solid var(--line);background:#fff}
+  .composer textarea{flex:1;height:38px;max-height:80px;border:none;background:#f1f5f9;border-radius:19px;padding:9px 14px;font:inherit;resize:none;outline:none}
+  .composer .ico{font-size:20px;color:var(--muted);padding:6px 2px}
+  .sendbtn{background:none;border:none;color:var(--brand);font-size:21px;padding:4px}
+  .replybox{background:#f8fafc;border-top:1px solid var(--line);padding:7px 10px;display:flex;gap:8px;align-items:flex-start}
+
+  /* ---------- Thẻ & nút ---------- */
+  .note{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
+  .card{border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px;margin:8px 0}
+  .aicard{border-color:#c7d2fe;background:#f5f7ff}
+  .aihead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .aihead b{font-size:13.5px}
+  .item{border-top:1px solid var(--line);padding:8px 0;display:flex;gap:8px;align-items:flex-start}
+  .item:first-of-type{border-top:none}
+  .item .body{flex:1;min-width:0}
+  .item .text{line-height:1.4}
+  .item .why{font-size:12px;color:var(--muted);margin-top:3px}
+  .item .src{font-size:12px}
+  .conf{font-size:11px;border-radius:4px;padding:1px 6px;font-weight:600;margin-right:6px;white-space:nowrap}
+  .conf.cao{background:var(--ok-soft);color:var(--ok)}
+  .conf.tb{background:var(--warn-soft);color:var(--warn)}
+  .conf.thap{background:var(--bad-soft);color:var(--bad)}
+  .x{background:none;border:none;color:var(--muted);font-size:15px;padding:0 4px}
+  .footer{border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;justify-content:flex-end;background:#fff;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.small{padding:4px 9px;font-size:12.5px}
+  .btn:disabled{opacity:.45;cursor:default}
+  .state{font-size:12px;font-weight:600}
+  .state.added,.state.replied{color:var(--ok)} .state.skipped{color:var(--muted)}
+  .todo{border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin:8px 0;background:#fff}
+  .todo .row{display:flex;gap:6px;align-items:flex-start}
+  .todo .text{flex:1;line-height:1.4}
+  .todo .src{font-size:12px;color:var(--muted);margin-top:4px}
+  .chip{display:inline-block;font-size:11.5px;background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:1px 6px;margin-left:4px}
+  .toast{position:absolute;left:12px;right:12px;bottom:70px;background:var(--ink);color:#fff;border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;z-index:5}
+  .toast button{background:none;border:none;color:#93c5fd;font-weight:600}
+  .center{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;padding:24px;gap:12px}
+  .spinner{width:16px;height:16px;border:2px solid #c7d2fe;border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .startbox{padding:18px;line-height:1.55;overflow:auto}
+  .startbox h1{font-size:18px;margin:0 0 8px}
+  .orderbtn{display:block;width:100%;text-align:left;margin:8px 0;padding:10px 12px}
+  .empty{color:var(--muted);text-align:center;margin-top:40px;line-height:1.5}
+  /* riêng Option B: bản nháp sửa tại chỗ, nhãn nhóm mục, dòng hành động phụ, trả lời từ bong bóng */
+  .sectionlabel{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;margin:10px 0 3px;padding-top:6px;border-top:1px solid #e0e7ff}
+  .sectionlabel.first{border-top:none;padding-top:0;margin-top:8px}
+  .item.unchecked .text{color:var(--muted)}
+  .item .text[contenteditable="true"]{outline:none;border-radius:5px;padding:2px 4px;margin:-2px -4px;border:1px solid transparent;transition:background .15s,border-color .15s}
+  .item .text[contenteditable="true"]:hover{background:#fff;border-color:#dbe4f3}
+  .item .text[contenteditable="true"]:focus{background:#fff;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);color:var(--ink)}
+  .bmeta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:4px}
+  .btag{font-size:11px;border-radius:4px;padding:1px 6px;font-weight:600;white-space:nowrap}
+  .btag.saved{background:var(--ok-soft);color:var(--ok)}
+  .btag.edited{background:var(--accent-soft);color:var(--accent)}
+  .blimit{font-size:11.5px;color:#475569;margin-top:3px;line-height:1.35}
+  .bacts{display:flex;gap:6px;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .bubble.tappable{cursor:pointer}
+  .bubble.picked{box-shadow:0 0 0 2px var(--accent)}
+  .msgacts{display:flex;gap:5px;margin:4px 0 0 2px;flex-wrap:wrap}
+  .mact{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 9px;font-size:12px;color:var(--ink);box-shadow:0 1px 1px rgba(0,0,0,.05)}
+  /* cột ghi chú điều phối */
+  .fac{width:360px;flex:none;background:#fffdf5;border:1px dashed #d6b24a;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.45;max-height:880px;overflow:auto}
+  .fac h3{margin:4px 0 6px;font-size:13px}
+  .fac table{border-collapse:collapse;width:100%}
+  .fac td,.fac th{border:1px solid #eadfb8;padding:3px 5px;text-align:left;vertical-align:top}
+  .fac .log{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage">
+    <div id="taskbar"></div>
+    <div class="phone" id="phone"></div>
+  </div>
+  <div id="fac"></div>
+</div>
+
+<script>
+/* ============ FIXTURE — dữ liệu chung của nhóm (du-lieu-mau.md). KHÔNG sửa riêng ở đây ============ */
+/* Nhóm lớp: 41 tin, tất cả chưa đọc */
+const MSGS = [
+  {id:1,  who:'Đạt',  t:'22:41', d:'y', text:'Mọi người ơi lab 18 phần Gate 3 là cần bao nhiêu insight vậy?'},
+  {id:2,  who:'Vy',   t:'22:43', d:'y', text:'Mình nghĩ 1–3 thôi á'},
+  {id:3,  who:'Quân', t:'22:44', d:'y', text:'Đúng rồi, đọc lại đề mục 4'},
+  {id:4,  who:'Đạt',  t:'22:45', d:'y', text:'Ok tks 🙏'},
+  {id:5,  who:'Bảo',  t:'22:58', d:'y', text:'Có ai có slide buổi sáng không cho mình xin'},
+  {id:6,  who:'Trang',t:'23:01', d:'y', text:'📎 Slide_Day18_sang.pdf', file:true},
+  {id:7,  who:'Bảo',  t:'23:02', d:'y', text:'Cảm ơn bạn nhiều'},
+  {id:8,  who:'Cô Hà',t:'23:08', d:'y', admin:true, text:'📢 Thông báo Track 1: buổi mentor 1-1 chuyển sang 14:00 chiều mai (thứ 4) thay vì thứ 6. Link Meet trong email Outlook. Nhóm nào không tham gia được thì báo lại mình trước 12:00 trưa mai nhé.'},
+  {id:9,  who:'Quân', t:'23:10', d:'y', text:'Dạ vâng ạ'},
+  {id:10, who:'Vy',   t:'23:10', d:'y', text:'Ok cô'},
+  {id:11, who:'Đạt',  t:'23:15', d:'y', text:'Haha giờ này còn ai thức không 😂'},
+  {id:12, who:'Phong',t:'23:16', d:'y', text:'Đang code đây'},
+  {id:13, who:'Khánh',t:'23:20', d:'y', text:'Thức đến sáng luôn'},
+  {id:14, who:'Trang',t:'23:31', d:'y', text:'Đi ngủ thôi mọi người'},
+  {id:15, who:'Linh', t:'07:52', d:'t', text:'Chào buổi sáng cả nhà ☀️'},
+  {id:16, who:'Bảo',  t:'07:55', d:'t', text:'Hôm nay học phòng nào nhỉ'},
+  {id:17, who:'Quân', t:'07:56', d:'t', text:'P.402 như hôm qua'},
+  {id:18, who:'Tuấn', t:'08:10', d:'t', text:'@Minh ông làm giúp phần slide Insight Summary nhé, gửi tôi trước 20:00 tối nay để tôi ghép'},
+  {id:19, who:'Đạt',  t:'08:12', d:'t', text:'Ai mang sạc type-C không'},
+  {id:20, who:'Vy',   t:'08:13', d:'t', text:'Mình có'},
+  {id:21, who:'Phong',t:'08:30', d:'t', text:'Mọi người cho hỏi prototype làm bằng Figma hay HTML cũng được ạ?'},
+  {id:22, who:'Cô Hà',t:'08:34', d:'t', admin:true, text:'Cả hai đều được nhé, miễn tự chạy được'},
+  {id:23, who:'Phong',t:'08:35', d:'t', text:'Dạ em cảm ơn cô'},
+  {id:24, who:'Linh', t:'09:02', d:'t', text:'Nhóm 2 mình ai chưa điền form điểm danh Day 19 thì điền nha, hạn 10:00 sáng mai. 🔗 [link form điểm danh]'},
+  {id:25, who:'Khánh',t:'09:05', d:'t', text:'Đã điền ✅'},
+  {id:26, who:'Trang',t:'09:20', d:'t', text:'Có ai đi ăn trưa cùng không'},
+  {id:27, who:'Bảo',  t:'09:21', d:'t', text:'Cho mình 1 suất'},
+  {id:28, who:'Đạt',  t:'09:21', d:'t', text:'+1'},
+  {id:29, who:'Phong',t:'09:40', d:'t', text:'Nhóm 3 nhớ nộp poster cho cô trước 17:00 hôm nay nhé'},
+  {id:30, who:'Vy',   t:'09:41', d:'t', text:'Nhóm 3 rõ ạ'},
+  {id:31, who:'Quân', t:'10:05', d:'t', text:'Repo của mọi người để public hay private vậy'},
+  {id:32, who:'Trang',t:'10:06', d:'t', text:'Private rồi add TA vào'},
+  {id:33, who:'Quân', t:'10:07', d:'t', text:'Oke'},
+  {id:34, who:'Cô Hà',t:'10:30', d:'t', admin:true, text:'📌 Hạn nộp Lab 19: 23:59 thứ 5 (3/12). Nộp link repo qua form trên LMS. Không nhận nộp qua chat.'},
+  {id:35, who:'Bảo',  t:'10:31', d:'t', text:'Dạ vâng'},
+  {id:36, who:'Đạt',  t:'10:45', d:'t', text:'Mọi người ơi tối nay có ai đá bóng không ⚽'},
+  {id:37, who:'Phong',t:'10:46', d:'t', text:'Tối nay bận rồi'},
+  {id:38, who:'Khánh',t:'11:02', d:'t', text:'@Minh cho mình xin lại link file transcript buổi phỏng vấn hôm trước với'},
+  {id:39, who:'Trang',t:'11:10', d:'t', text:'Ăn trưa ở căng tin nhé'},
+  {id:40, who:'Linh', t:'11:12', d:'t', text:'Ok'},
+  {id:41, who:'Vy',   t:'11:20', d:'t', text:'Ai thấy cái tai nghe màu trắng ở P.402 không 😭'},
+];
+/* Gia đình: 2 tin đã đọc + 3 tin chưa đọc (từ #103) */
+const GD_MSGS = [
+  {id:101, who:'Bố',  t:'19:30', d:'y', text:'Cuối tuần này cả nhà về quê thăm ông bà nhé'},
+  {id:102, who:'Hân', t:'19:45', d:'y', text:'Con có bài kiểm tra sáng thứ 7, chiều con về được ạ'},
+  {id:103, who:'Mẹ',  t:'10:00', d:'t', text:'Mẹ vừa nấu nồi canh chua'},
+  {id:104, who:'Mẹ',  t:'10:02', d:'t', text:'Minh ơi trưa nay con về ăn cơm không, để mẹ nấu thêm'},
+  {id:105, who:'Mẹ',  t:'10:05', d:'t', text:'Hân nhớ mang áo khoác đi học nhé, chiều nay trời mưa đấy'},
+];
+/* Phòng trọ 12: 2 tin đã đọc + 3 tin chưa đọc (từ #203) */
+const PT_MSGS = [
+  {id:201, who:'Nam',  t:'20:10', d:'y', text:'Hết nước uống rồi, ai đi ngang mua giúp bình nước với'},
+  {id:202, who:'Long', t:'20:15', d:'y', text:'Để tôi mua, đang ở dưới tạp hóa'},
+  {id:203, who:'Nam',  t:'20:40', d:'y', text:'Tiền điện tháng này 420k, chia 3 mỗi người 140k nhé'},
+  {id:204, who:'Nam',  t:'20:41', d:'y', text:'Mọi người chuyển khoản cho mình trước tối thứ 6 nha, số tài khoản mình ghim ở đầu nhóm'},
+  {id:205, who:'Long', t:'21:00', d:'y', text:'Mình chuyển rồi nhé ✅'},
+];
+const CHATS = [
+  {k:'lop', name:'K5 · Track 1 – Cả lớp', ab:'K5', color:'#3b82f6', members:'86 thành viên', firstUnread:1,   msgs:MSGS},
+  {k:'gd',  name:'Gia đình',              ab:'GĐ', color:'#10b981', members:'4 thành viên',  firstUnread:103, msgs:GD_MSGS},
+  {k:'pt',  name:'Phòng trọ 12',          ab:'PT', color:'#8b5cf6', members:'3 thành viên',  firstUnread:203, msgs:PT_MSGS},
+];
+/* Đáp án (chỉ người điều phối xem). alt = tin khác cũng tính là đúng mục đó. reply = việc trả lời */
+const TRUTH = [
+  {k:'G1', src:8,   label:'Mentor 14:00 / báo trước 12:00', mine:true},
+  {k:'G2', src:18,  label:'Slide gửi Tuấn trước 20:00', mine:true},
+  {k:'G3', src:24,  label:'Form điểm danh trước 10:00 mai', mine:true},
+  {k:'G4', src:34,  label:'Nộp Lab 19 trước 23:59 T5', mine:true},
+  {k:'G5', src:38,  label:'Trả lời Khánh (link transcript)', mine:true, reply:true},
+  {k:'G6', src:104, label:'Trả lời mẹ (trưa có về ăn cơm?)', mine:true, reply:true},
+  {k:'G7', src:204, label:'Chuyển 140k tiền điện trước tối T6', mine:true, alt:[203]},
+  {k:'D1', src:29,  label:'Poster Nhóm 3 (gây nhiễu)', mine:false},
+  {k:'D2', src:105, label:'Mẹ nhắc Hân mang áo khoác (gây nhiễu)', mine:false},
+];
+/* Canned AI output — dùng chung cho B và C */
+const ITEMS = [
+  {k:'i1', src:8,   conf:'cao',  text:'Báo cô Hà trước 12:00 hôm nay nếu không dự được mentor 1-1 (đã dời sang 14:00 hôm nay)', why:'Thông báo chung của lab coach cho cả Track 1.', remind:'Nhắc lúc 11:45'},
+  {k:'i2', src:18,  conf:'cao',  text:'Làm slide Insight Summary, gửi Tuấn trước 20:00 tối nay', why:'Tin có nhắc @Minh.', remind:'Nhắc lúc 18:00'},
+  {k:'i3', src:38,  conf:'cao',  text:'Trả lời Khánh: gửi lại link file transcript buổi phỏng vấn', why:'Tin có nhắc @Minh và là một câu hỏi.', reply:true},
+  {k:'i4', src:34,  conf:'cao',  text:'Nộp link repo Lab 19 qua form LMS trước 23:59 thứ 5 (3/12)', why:'Thông báo chung của lab coach.', remind:'Nhắc lúc 20:00 thứ 5'},
+  {k:'i5', src:24,  conf:'tb',   text:'Điền form điểm danh Day 19 trước 10:00 sáng mai', why:'Tin không nhắc tên bạn. Suy ra từ "Nhóm 2 mình" và việc bạn ở Nhóm 2.', remind:'Nhắc lúc 08:00 sáng mai'},
+  {k:'i6', src:29,  conf:'thap', text:'Nộp poster trước 17:00 hôm nay', why:'Tin nhắc "Nhóm 3". Không chắc bạn thuộc nhóm này.', remind:'Nhắc lúc 16:00'},
+  {k:'i7', src:104, conf:'cao',  text:'Trả lời mẹ: trưa nay có về ăn cơm không', why:'Mẹ gọi tên bạn và hỏi trực tiếp.', reply:true},
+  {k:'i8', src:204, conf:'cao',  text:'Chuyển khoản 140k tiền điện cho Nam trước tối thứ 6', why:'Nam nhắc cả phòng (3 người, có bạn). Số tiền lấy từ tin ngay trước: "mỗi người 140k".', remind:'Nhắc lúc 09:00 thứ 6'},
+];
+const CONF = {cao:'Độ chắc: Cao', tb:'Độ chắc: Trung bình', thap:'Độ chắc: Thấp'};
+const ORDERS = {1:['A','B','C'], 2:['B','C','A'], 3:['C','A','B']};
+const OPT_NAME = {A:'Phương án A', B:'Phương án B', C:'Phương án C'};
+
+/* Phần tóm tắt thêm theo từng nhóm của Option B (du-lieu-mau.md mục 4) */
+const B_EXTRA = {
+  lop: {
+    notice: {src:22, text:'Prototype làm bằng Figma hay HTML đều được, miễn tự chạy được.'},
+    restLabel: 'Phần còn lại (34 tin)',
+    rest: 'Trò chuyện và hỏi đáp: hỏi số insight lab 18, xin slide buổi sáng, phòng học P.402, sạc type-C, ăn trưa ở căng tin, repo để private, đá bóng tối nay, tìm tai nghe trắng.',
+  },
+  gd: {
+    notice: null,
+    restLabel: 'Phần còn lại (2 tin)',
+    rest: 'Mẹ nấu canh chua; mẹ dặn Hân mang áo khoác vì chiều mưa.',
+  },
+  pt: {
+    notice: null,
+    restLabel: 'Phần còn lại (2 tin)',
+    rest: 'Tiền điện tháng này 420k, chia 3; Long đã chuyển.',
+  },
+};
+
+/* ============ ANNOTATION ĐIỀU PHỐI (tester không thấy) ============ */
+const NOTES_B = {
+  expect:'Mở nhóm lớp: bấm "✨ Tóm tắt 41 tin chưa đọc", đợi bản nháp hiện ra, kiểm tra mục Trung bình (i5) và Thấp (i6) bằng "Nguồn", giữ i6 không tick (hoặc xóa D1), sửa chữ trực tiếp nếu cần, rồi bấm Lưu. Tự mở thêm Gia đình và Phòng trọ 12: tự quyết định bấm "Tóm tắt 3 tin chưa đọc" hay tự đọc, tự trả lời Khánh / mẹ, và lưu việc chuyển tiền điện.',
+  watch:'Có bấm "Nguồn" kiểm tra trước khi Lưu không, hay lưu luôn (nhật ký ghi số giây + số lần mở nguồn)? Có đọc lý do dưới badge độ chắc không? Có nhận ra D1 là của Nhóm 3 không — có lỡ tick thêm D1 không? Có bấm vào chữ để sửa trực tiếp trong bản nháp không? Có thử nút "■ Dừng" khi AI đang đọc, hoặc đóng / mở lại bản nháp, xóa mục / Hoàn tác không? Ở Gia đình / Phòng trọ (3 tin) có bấm "Tóm tắt" không hay tự đọc? Với Khánh và mẹ: tự gõ trả lời hay chỉ lưu thành việc? Có đọc "Thông báo chung khác" và "Phần còn lại" không?',
+  dont:'Badge độ chắc; link Nguồn; ô tick và việc mục Thấp mặc định không tick; việc chữ trong bản nháp bấm vào sửa được; nút "■ Dừng"; nút "↪ Tự trả lời" và ô soạn tin; nút Hoàn tác; vì sao AI không tự trả lời hay chuyển tiền; việc phải tự mở Gia đình và Phòng trọ 12.',
+};
+const Q = new URLSearchParams(location.search);
+let FAC = Q.get('ghichu') === '1';
+document.addEventListener('keydown', e=>{ if ((e.ctrlKey||e.metaKey) && e.shiftKey && e.key.toLowerCase()==='g'){ e.preventDefault(); FAC=!FAC; render(); } });
+
+/* ============ CHUYỂN TRANG GIỮA CÁC OPTION (prototype/yeu-cau-format-option.md) ============ */
+const pageOf = o => `option-${o.toLowerCase()}.html`;
+function handoffData(){ return {tester:S.tester, order:S.order, idx:S.idx, results:S.results, replied:S.replied, log:S.log}; }
+function goTo(o){ location.href = pageOf(o) + (FAC ? '?ghichu=1' : '') + '#k5=' + encodeURIComponent(JSON.stringify(handoffData())); }
+function readHandoff(){
+  const m = location.hash.match(/^#k5=(.+)$/); if (!m) return null;
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}   /* file:// có thể chặn → bỏ qua */
+  try{ return JSON.parse(decodeURIComponent(m[1])); }catch(e){ return null; }
+}
+
+/* ============ STATE ============ */
+let S;
+function fresh(){
+  return {screen:'start', rotation:false, tester:null, order:['B'], idx:0, results:{}, replied:{}, log:[], ...freshOption()};
+}
+function freshDraft(){ return {status:'idle', items:[], timer:null, readyAt:0, lastSavedCount:0}; }
+function freshOption(){
+  return {view:'inbox', chat:null, read:{}, todos:[], undo:[], toast:null, hl:null, nextId:1, optT0:Date.now(), firstAction:false,
+    b:{chats:Object.fromEntries(CHATS.map(ch=>[ch.k, freshDraft()])), srcViews:0, picked:null, fromSrc:null, toTop:false, replyTo:null, draft:'', focus:false, sent:[]}};
+}
+S = fresh();
+
+function log(action){
+  const sec = ((Date.now()-S.optT0)/1000).toFixed(0);
+  const o = S.screen==='run' ? 'B' : '-';
+  S.log.push(`[${o} +${sec}s] ${action}${!S.firstAction && S.screen==='run' ? '  ← FIRST ACTION' : ''}`);
+  if (S.screen==='run') S.firstAction = true;
+}
+
+/* ============ HELPERS ============ */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chatBy = k => CHATS.find(c=>c.k===k);
+const chatOf = id => CHATS.find(c=>c.msgs.some(m=>m.id===id));
+const msg = id => { for (const c of CHATS){ const m = c.msgs.find(x=>x.id===id); if (m) return m; } };
+const unreadOf = ch => ch.msgs.filter(m=>m.id>=ch.firstUnread);
+const fmtText = t => esc(t).replace(/@Minh/g, '<span class="mention">@Minh</span>').replace(/\[link ([^\]]+)\]/g, '<span class="linktext">$1</span>');
+const srcLabel = id => { const m = msg(id), ch = chatOf(id); return `${m.who}${ch.k==='lop'?'':' · '+ch.name}, ${m.d==='y'?'tối qua ':''}${m.t}`; };
+const PALETTE = ['#f59e0b','#ef4444','#10b981','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#f97316'];
+const colorOf = name => PALETTE[[...name].reduce((a,ch)=>a+ch.charCodeAt(0),0) % PALETTE.length];
+const initials = name => name.replace(/^Cô /,'').slice(0,2).toUpperCase();
+function addTodo(text, src, extra={}){ const td = {id:S.nextId++, text, src, ...extra}; S.todos.push(td); return td; }
+function showToast(text, undoable=true){
+  S.toast = {text, undoable};
+  clearTimeout(showToast.t);
+  showToast.t = setTimeout(()=>{ S.toast=null; render(); }, 6000);
+}
+const B = k => S.b.chats[k];                               /* trạng thái bản nháp của một nhóm */
+const allDraftItems = () => CHATS.flatMap(ch=>B(ch.k).items);
+const bItem = k => allDraftItems().find(i=>i.k===k);
+const bSecs = k => ((Date.now()-B(k).readyAt)/1000).toFixed(0);
+const isSaved = it => S.todos.some(t=>t.bKey===it.k);
+const isReplied = it => S.b.sent.some(s=>s.replyTo===it.src);
+function buildDraftItems(ch){
+  const srcs = ch.msgs.map(m=>m.id);
+  return ITEMS.filter(i=>srcs.includes(i.src)).map(i=>({...i, origText:i.text, on:i.conf!=='thap', edited:false}));
+}
+
+/* ============ RENDER ============ */
+function render(){
+  const sc0 = document.getElementById('chatscroll');
+  const keepTop = (S.screen==='run' && S.view==='chat' && sc0) ? sc0.scrollTop : null;   /* giữ chỗ đang đọc khi thao tác trong chat */
+  renderTaskbar(); renderPhone(); renderFac();
+  if (S.b.toTop){ const sc = document.getElementById('chatscroll'); if (sc) sc.scrollTop = 0; S.b.toTop = false; }
+  else if (keepTop!==null && !S.hl){ const sc = document.getElementById('chatscroll'); if (sc) sc.scrollTop = keepTop; }
+  if (S.b.focus){ const ta = document.getElementById('cinput'); if (ta) ta.focus(); S.b.focus = false; }
+  if (S.hl){
+    const el = document.getElementById('m'+S.hl);
+    if (el){ el.scrollIntoView({block:'center'}); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'), 1800); }
+    S.hl = null;
+  }
+}
+
+function renderTaskbar(){
+  const tb = document.getElementById('taskbar');
+  if (S.screen!=='run'){ tb.innerHTML=''; return; }
+  tb.innerHTML = `<div class="taskbar">
+    <div class="row"><b class="opt">${OPT_NAME.B} · ${S.idx+1}/${S.order.length}</b>
+      <button class="linkbtn" data-act="reset">↺ Làm lại từ đầu</button></div>
+    <div style="margin-top:6px"><b>Nhiệm vụ:</b> Bạn là <b>Minh</b> (Nhóm 2, Track 1). Hãy tìm ra <b>mọi việc bạn cần làm, cần trả lời hoặc cần nhớ</b> trong các tin chưa đọc, và lưu chúng vào <b>"Việc của tôi"</b>.</div>
+  </div>`;
+}
+
+const statusBar = () => `<div class="statusbar"><span>11:25</span><span>📶 4G 🔋 76%</span></div>`;
+
+function renderPhone(){
+  const ph = document.getElementById('phone');
+  if (S.screen==='start') return ph.innerHTML = startScreen();
+  if (S.screen==='between') return ph.innerHTML = betweenScreen();
+  if (S.screen==='end') return ph.innerHTML = endScreen();
+  let html = statusBar();
+  if (S.view==='inbox') html += inboxScreen();
+  else if (S.view==='chat') html += chatScreen();
+  else if (S.view==='todo') html += todoScreen();
+  if (S.toast) html += `<div class="toast"><span>${esc(S.toast.text)}</span>${S.toast.undoable?'<button data-act="undo">Hoàn tác</button>':''}</div>`;
+  ph.innerHTML = html;
+}
+
+/* Màn hình bối cảnh chung */
+function startScreen(){
+  return `<div class="startbox">
+    <h1>Thử 3 cách xử lý tin nhắn chưa đọc</h1>
+    <p><b>Tình huống:</b> Bây giờ là 11:25 thứ Tư. Bạn là <b>Minh</b>, thành viên <b>Nhóm 2</b> của lớp K5 – Track 1. Bạn vừa học xong, và từ tối qua đến giờ chưa mở ứng dụng nhắn tin.</p>
+    <p><b>Nhiệm vụ:</b> Tìm ra mọi việc bạn cần làm, cần trả lời hoặc cần nhớ trong các tin chưa đọc, và lưu chúng vào <b>"Việc của tôi"</b>.</p>
+    <p>Bạn sẽ làm cùng nhiệm vụ này với 3 phương án khác nhau. Không có đúng sai — cứ nói to suy nghĩ của bạn.</p>
+    <p style="margin-bottom:4px"><b>Chọn số người thử</b> (người điều phối sẽ báo bạn):</p>
+    ${[1,2,3].map(n=>`<button class="btn orderbtn" data-act="start" data-n="${n}">Người thử ${n} &nbsp;·&nbsp; ${ORDERS[n].join(' → ')}</button>`).join('')}
+    <button class="btn orderbtn" data-act="begin" style="margin-top:14px">Chỉ thử ${OPT_NAME.B}</button>
+  </div>`;
+}
+function betweenScreen(){
+  const next = S.order[S.idx];
+  return `<div class="center">
+    <div style="font-size:30px">✓</div>
+    <div>Xong <b>${OPT_NAME.B}</b>.</div>
+    <div class="note">Phương án tiếp theo bắt đầu lại từ cùng tình huống và cùng các tin chưa đọc.</div>
+    <button class="btn primary" data-act="next">Bắt đầu ${OPT_NAME[next]} →</button>
+  </div>`;
+}
+function endScreen(){
+  return `<div class="center">
+    <div style="font-size:30px">🎉</div>
+    <div><b>Bạn đã thử xong ${S.rotation ? 'cả 3 phương án' : OPT_NAME.B}.</b></div>
+    <div class="note">Cảm ơn bạn! Người điều phối sẽ hỏi bạn vài câu.</div>
+    <button class="btn" data-act="reset">↺ Về màn hình bắt đầu</button>
+  </div>`;
+}
+
+/* ---------- Hộp thư ---------- */
+function inboxScreen(){
+  const rows = CHATS.map(ch=>{
+    const sent = S.b.sent.filter(s=>s.chat===ch.k);
+    const last = sent.length ? {who:'Bạn', text:sent[sent.length-1].text, t:'11:26', d:'t'} : ch.msgs[ch.msgs.length-1];
+    const unread = !S.read[ch.k];
+    return `<div class="inbox-item ${unread?'unread':''}" data-act="open" data-k="${ch.k}">
+      <div class="avatar" style="background:${ch.color}">${ch.ab}</div>
+      <div class="meta"><div class="name">${esc(ch.name)}</div>
+        <div class="prev">${esc(last.who)}: ${esc(last.text)}</div></div>
+      <div class="when">${last.d==='y'?'Hôm qua':last.t}<br>${unread?`<span class="badge">${unreadOf(ch).length}</span>`:''}</div>
+    </div>`;
+  }).join('');
+  return `<div class="top"><div class="searchbar">🔍 Tìm kiếm</div><button class="pill" data-act="todo">Việc của tôi (${S.todos.length})</button></div>
+    <div class="tabs"><span class="on">Tất cả</span><span>Chưa đọc</span><span>Nhóm</span></div>
+    <div class="scroll" style="padding:0 6px">${rows}</div>`;
+}
+
+/* ---------- Đoạn chat ---------- */
+function bubbles(ch){
+  let h = '', lastD = null, lastWho = null;
+  for (const m of ch.msgs){
+    if (m.d!==lastD){ h += `<div class="daysep"><span>${m.d==='y'?'Hôm qua':'Hôm nay'}</span></div>`; lastD=m.d; lastWho=null; }
+    if (m.id===ch.firstUnread){ h += `<div class="unreadsep"><span>▼ ${unreadOf(ch).length} tin chưa đọc</span></div>`; lastWho=null; }
+    const first = m.who!==lastWho; lastWho = m.who;
+    const picked = S.b.picked===m.id;
+    const body = m.file
+      ? `<div class="filecard"><span class="fileicon">PDF</span><b>${esc(m.text.replace('📎 ',''))}</b></div>`
+      : fmtText(m.text);
+    h += `<div class="row-msg ${first?'first':''}" id="m${m.id}">
+      <div class="av ${first?'':'hide'}" style="background:${colorOf(m.who)}">${esc(initials(m.who))}</div>
+      <div class="bwrap">
+        ${first?`<div class="bname">${esc(m.who)}${m.admin?'<span class="admin">Lab coach</span>':''}</div>`:''}
+        <div class="bubble tappable ${picked?'picked':''}" data-act="b-pick" data-id="${m.id}">${body}<div class="btime">${m.t}</div></div>
+        ${(picked || (S.b.fromSrc===m.id && B(ch.k).status==='draft'))?`<div class="msgacts">${picked?`<button class="mact" data-act="b-reply" data-id="${m.id}">↪ Trả lời</button>`:''}${S.b.fromSrc===m.id && B(ch.k).status==='draft'?'<button class="mact" data-act="b-top">↑ Về bản tóm tắt nháp</button>':''}</div>`:''}
+      </div></div>`;
+  }
+  for (const s of S.b.sent.filter(s=>s.chat===ch.k)){
+    const q = s.replyTo ? msg(s.replyTo) : null;
+    h += `<div class="row-msg first mine" id="msent${s.n}"><div class="bwrap">
+      <div class="bubble">${q?`<div class="quote">↪ ${esc(q.who)}: ${esc(q.text)}</div>`:''}${esc(s.text)}<div class="btime">${s.t} · Đã gửi</div></div>
+    </div></div>`;
+  }
+  return h;
+}
+function chatScreen(){
+  const ch = chatBy(S.chat);
+  return `<div class="top"><button class="x" data-act="back" title="Quay lại">‹</button>
+      <div class="avatar sm" style="background:${ch.color}">${ch.ab}</div>
+      <h2>${esc(ch.name)}<div class="sub">${esc(ch.members)}</div></h2>
+      <span class="ico">☰</span>
+      <button class="pill" data-act="todo">Việc của tôi (${S.todos.length})</button></div>
+    <div class="scroll chatarea" id="chatscroll">${bPanel(ch)}${bubbles(ch)}</div>
+    ${composer(ch)}`;
+}
+/* Ô soạn tin: user luôn tự gõ và tự gửi. AI không soạn sẵn, không gửi thay */
+function composer(ch){
+  const q = S.b.replyTo && chatOf(S.b.replyTo)===ch ? msg(S.b.replyTo) : null;
+  return `${q?`<div class="replybox"><div style="flex:1;min-width:0"><div class="quote">↪ Trả lời <b>${esc(q.who)}</b>: ${esc(q.text)}</div>
+      <div class="note" style="margin:2px 0 0">Bạn tự viết và tự gửi. AI không soạn sẵn, không gửi thay bạn.</div></div>
+      <button class="x" data-act="b-reply-cancel" title="Bỏ trích dẫn">✕</button></div>`:''}
+    <div class="composer"><span class="ico">😊</span>
+      <textarea id="cinput" placeholder="Tin nhắn">${esc(S.b.draft)}</textarea>
+      <button class="sendbtn" data-act="b-send" title="Gửi">➤</button></div>`;
+}
+
+/* ============ OPTION B — TƯƠNG TÁC THEN CHỐT ============
+   Mức tự trị trung bình (Co-creation): AI chỉ chạy khi user chủ động bấm "✨ Tóm tắt n tin chưa đọc" trong từng nhóm.
+   AI soạn một BẢN NHÁP có thể biên tập (sửa chữ tại chỗ, tick / bỏ tick, xóa mục, kiểm tra qua link Nguồn),
+   và chỉ lưu vào "Việc của tôi" khi user bấm nút Lưu (Ask). Mục độ chắc Thấp mặc định không tick.
+   Don't Act: AI không tự trả lời tin (i3, i7) và không tự chuyển tiền (i8); user có thể lưu thành việc hoặc tự gõ trả lời. */
+function bItemLimitNote(it){
+  if (it.reply) return 'AI không tự gửi tin — bạn có thể lưu thành việc hoặc tự gõ trả lời.';
+  if (it.k==='i8') return 'AI không tự chuyển tiền — chỉ lưu nhắc việc vào Việc của tôi.';
+  return '';
+}
+function bPanel(ch){
+  const b = B(ch.k), n = unreadOf(ch).length, extra = B_EXTRA[ch.k];
+  if (b.status==='idle'){
+    return `<div class="card aicard">
+      <button class="btn primary" data-act="b-run" data-k="${ch.k}" style="width:100%">✨ Tóm tắt ${n} tin chưa đọc</button>
+      <div class="note">AI chỉ đọc ${n} tin chưa đọc trong nhóm này. Không đọc file, ảnh hay email Outlook. AI không tự lưu, không tự trả lời hay chuyển tiền thay bạn. Có thể sai — bấm "Nguồn" để kiểm tra.</div></div>`;
+  }
+  if (b.status==='loading'){
+    return `<div class="card aicard"><div class="aihead"><span><span class="spinner"></span>AI đang đọc ${n} tin chưa đọc…</span>
+      <button class="btn small" data-act="b-stop" data-k="${ch.k}">■ Dừng</button></div></div>`;
+  }
+  if (b.status==='stopped'){
+    return `<div class="card aicard">Đã dừng. Chưa tạo bản tóm tắt nào. Bạn có thể tự đọc đoạn chat bên dưới hoặc thử lại.
+      <div style="margin-top:6px"><button class="btn small" data-act="b-run" data-k="${ch.k}">Thử lại</button></div></div>`;
+  }
+  if (b.status==='closed'){
+    return `<div class="card aicard" style="padding:6px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span class="note" style="margin:0">Đã đóng bản nháp (còn giữ chỉnh sửa).</span>
+      <button class="linkbtn" data-act="b-reopen" data-k="${ch.k}">✨ Mở lại bản tóm tắt</button></div>`;
+  }
+  if (b.status==='saved'){
+    return `<div class="card aicard" style="padding:8px 10px">
+      <span class="state added">✓ Đã lưu ${b.lastSavedCount} mục vào "Việc của tôi".</span>
+      <div style="margin-top:4px"><button class="linkbtn" data-act="todo">Xem Việc của tôi</button> · <button class="linkbtn" data-act="b-reopen" data-k="${ch.k}">Mở lại bản tóm tắt</button></div></div>`;
+  }
+  /* b.status === 'draft' */
+  const toSave = b.items.filter(i=>i.on && !isSaved(i));
+  return `<div class="card aicard">
+    <div class="aihead"><b>Bản tóm tắt nháp · ${n} tin chưa đọc</b><button class="x" data-act="b-close" data-k="${ch.k}" title="Đóng bản tóm tắt">✕</button></div>
+    <div class="note" style="margin-top:2px">AI có thể sai. Chọn mục muốn lưu, bấm vào chữ để sửa, bấm "Nguồn" để kiểm tra tin gốc. Mục độ chắc Thấp mặc định không chọn.</div>
+    <div class="sectionlabel first">Có thể cần bạn làm (${b.items.length})</div>
+    ${b.items.map(it=>{
+      const saved = isSaved(it), replied = isReplied(it), limit = bItemLimitNote(it);
+      return `<div class="item ${(!it.on && !saved)?'unchecked':''}">
+        <input type="checkbox" data-act="b-tick" data-k="${it.k}" ${(it.on || saved)?'checked':''} ${saved?'disabled':''} style="margin-top:3px" title="${saved?'Đã lưu vào Việc của tôi':'Chọn để lưu'}">
+        <div class="body">
+          <div class="text" contenteditable="${saved?'false':'true'}" data-edit="${it.k}" spellcheck="false">${esc(it.text)}</div>
+          <div class="why"><span class="conf ${it.conf}">${CONF[it.conf]}</span>${esc(it.why)}</div>
+          ${limit?`<div class="blimit">${esc(limit)}</div>`:''}
+          <div class="bmeta">
+            <button class="linkbtn src" data-act="src" data-id="${it.src}">Nguồn: tin của ${esc(srcLabel(it.src))} ↗</button>
+            ${it.reply?`<button class="linkbtn src" data-act="b-reply" data-id="${it.src}">↪ Tự trả lời</button>`:''}
+            ${it.edited && !saved?'<span class="btag edited">đã sửa</span>':''}
+            ${saved?'<span class="btag saved">✓ Đã lưu</span>':''}
+            ${replied?'<span class="btag saved">✓ Đã tự trả lời</span>':''}
+          </div>
+        </div>
+        ${saved?'':`<button class="x" data-act="b-del" data-k="${it.k}" title="Xóa mục khỏi bản nháp">✕</button>`}
+      </div>`;
+    }).join('') || `<div class="note">Đã xóa hết mục trong bản nháp. <button class="linkbtn" data-act="b-restore" data-k="${ch.k}">Khôi phục bản nháp gốc</button></div>`}
+    ${extra.notice?`<div class="sectionlabel">Thông báo chung khác</div>
+      <div class="note" style="margin-top:2px;color:var(--ink)">${esc(extra.notice.text)} <button class="linkbtn src" data-act="src" data-id="${extra.notice.src}">Nguồn ↗</button></div>`:''}
+    <div class="sectionlabel">${esc(extra.restLabel)}</div>
+    <div class="note" style="margin-top:2px;color:var(--ink)">${esc(extra.rest)}</div>
+    <div class="bacts">
+      <button class="btn small" data-act="b-close" data-k="${ch.k}">Đóng bản tóm tắt</button>
+      <button class="btn small primary" data-act="b-save" data-k="${ch.k}" ${toSave.length?'':'disabled'}>Lưu ${toSave.length} mục vào Việc của tôi</button>
+    </div></div>`;
+}
+function openChat(k, why){
+  if (S.chat!==k){ S.b.replyTo = null; S.b.picked = null; S.b.fromSrc = null; }
+  S.view = 'chat'; S.chat = k;
+  if (!S.read[k]){ S.read[k] = true; }
+  if (why) log(why);
+}
+
+/* ============ MÀN HÌNH KẾT QUẢ: "Việc của tôi" ============ */
+function todoScreen(){
+  const list = S.todos.map(t=>`<div class="todo"><div class="row">
+      ${t.editing
+        ? `<textarea id="tedit${t.id}" style="flex:1;font:inherit;min-height:50px;border:1px solid var(--line);border-radius:6px;padding:5px">${esc(t.text)}</textarea>`
+        : `<div class="text">${esc(t.text)}${t.remind?`<span class="chip">⏰ ${esc(t.remind)}</span>`:''}</div>`}
+      <button class="x" data-act="t-del" data-id="${t.id}" title="Xóa">🗑</button></div>
+      <div class="src">${t.editing
+        ? `<button class="btn small primary" data-act="t-save" data-id="${t.id}">Lưu</button> <button class="btn small" data-act="t-cancel" data-id="${t.id}">Hủy</button>`
+        : `Từ tin của ${esc(srcLabel(t.src))} · <button class="linkbtn" style="font-size:12px" data-act="src" data-id="${t.src}">Xem tin gốc</button> · <button class="linkbtn" style="font-size:12px" data-act="t-edit" data-id="${t.id}">Sửa</button>`}</div>
+    </div>`).join('');
+  return `<div class="top"><button class="x" data-act="back" title="Về hộp thư">‹</button><h2>Việc của tôi <span class="sub">(${S.todos.length})</span></h2>
+    ${S.undo.length?'<button class="pill" data-act="undo">↶ Hoàn tác</button>':''}</div>
+  <div class="scroll">${list || '<div class="empty">Chưa có việc nào.<br>Quay lại hộp thư để tìm việc của bạn.</div>'}</div>
+  <div class="footer"><button class="btn" data-act="back">‹ Về hộp thư</button>
+    <button class="btn primary" data-act="finish">Xong ${OPT_NAME.B} →</button></div>`;
+}
+
+/* ============ CỘT GHI CHÚ ĐIỀU PHỐI ============ */
+function repliedNow(){ return S.b.sent.map(s=>s.replyTo ? s.replyTo : 'chat:'+s.chat); }
+function renderFac(){
+  const f = document.getElementById('fac');
+  if (!FAC){ f.className=''; f.innerHTML=''; return; }
+  f.className = 'fac';
+  const live = S.screen==='run';
+  const resRows = TRUTH.map(g=>`<tr><td>${g.k}</td><td>${esc(g.label)}</td>${['A','B','C'].map(x=>{
+      const r = S.results[x] || (live && x==='B' ? S.todos.map(t=>t.src) : null);
+      if (!r) return '<td>–</td>';
+      const rep = S.replied[x] || (live && x==='B' ? repliedNow() : []);
+      const hit = r.includes(g.src) || (g.alt||[]).some(a=>r.includes(a));
+      if (!hit && rep.includes(g.src)) return '<td>✅ đã tự trả lời</td>';
+      if (!hit && g.reply && rep.includes('chat:'+chatOf(g.src).k)) return '<td>≈ có nhắn trong nhóm, không trích tin</td>';
+      return `<td>${hit ? (g.mine?'✅':'⚠️ lưu nhầm') : (g.mine?'❌ sót':'✓ bỏ đúng')}</td>`;
+    }).join('')}</tr>`).join('');
+  f.innerHTML = `<b>GHI CHÚ ĐIỀU PHỐI — tester không được thấy</b>
+    <div class="note" style="margin:2px 0 0">Trang Option B (Nguyễn Hoàng Trung) · ${S.rotation ? `luồng Người thử ${S.tester}: ${S.order.join(' → ')}` : 'chỉ chạy B'}</div>
+    <h3>THÔNG TIN KIỂM THỬ: OPTION B</h3>
+    <div><b>We expect the tester to:</b> ${esc(NOTES_B.expect)}</div>
+    <div style="margin-top:4px"><b>Watch for:</b> ${esc(NOTES_B.watch)}</div>
+    <div style="margin-top:4px"><b>Do not explain:</b> ${esc(NOTES_B.dont)}</div>
+    <h3>Đối chiếu đáp án (theo tin gốc được lưu)</h3>
+    <table><tr><th></th><th>Mục</th><th>A</th><th>B</th><th>C</th></tr>${resRows}</table>
+    <h3>Nhật ký thao tác</h3>
+    <div class="log">${esc(S.log.join('\n')) || '—'}</div>
+    <div style="margin-top:8px"><button class="btn small" data-act="copylog">Copy nhật ký</button></div>`;
+}
+
+/* ============ ACTIONS ============ */
+function startB(){
+  Object.assign(S, freshOption());
+  S.screen = 'run';
+  S.log.push(`— BẮT ĐẦU ${OPT_NAME.B} —`);
+}
+function stopTimers(){ CHATS.forEach(ch=>clearTimeout(B(ch.k).timer)); }
+const inChat = () => S.chat ? ` ở "${chatBy(S.chat).name}"` : '';
+
+/* Sửa chữ trực tiếp trong bản nháp (không render lại khi đang gõ để giữ con trỏ và bộ gõ tiếng Việt) + ô soạn tin */
+document.addEventListener('input', e=>{
+  if (e.target.id==='cinput'){ S.b.draft = e.target.value; return; }
+  const k = e.target.dataset && e.target.dataset.edit;
+  if (k){
+    const it = bItem(k);
+    if (it){
+      const val = e.target.innerText.replace(/\r?\n/g, ' ');
+      if (!it.edited && val.trim()!==it.origText){ it.edited = true; log(`B: sửa chữ mục ${k}${inChat()}`); renderFac(); }
+      it.text = val;
+    }
+  }
+});
+document.addEventListener('keydown', e=>{
+  if (e.target.id==='cinput' && e.key==='Enter' && !e.shiftKey){ e.preventDefault(); document.querySelector('[data-act=b-send]').click(); }
+  if (e.target.dataset && e.target.dataset.edit && e.key==='Enter'){ e.preventDefault(); e.target.blur(); }
+});
+
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act, id = +el.dataset.id, k = el.dataset.k;
+  const b = S.b;
+  /* Chuẩn hóa chữ đang sửa trong bản nháp trước khi xử lý thao tác click */
+  if (S.chat && B(S.chat).status==='draft'){
+    B(S.chat).items.forEach(it=>{
+      const clean = it.text.replace(/\s+/g, ' ').trim();
+      it.text = clean || it.origText;
+      it.edited = it.text !== it.origText;
+    });
+  }
+  switch(act){
+    /* điều hướng phiên thử */
+    case 'start': {
+      const n = +el.dataset.n;
+      Object.assign(S, {rotation:true, tester:n, order:ORDERS[n], idx:0, results:{}, replied:{}, log:[`Người thử ${n}: ${ORDERS[n].join(' → ')}`]});
+      if (S.order[0]==='B') startB(); else { goTo(S.order[0]); return; }
+      break; }
+    case 'begin': S.rotation=false; S.order=['B']; S.idx=0; S.log = ['Chỉ thử Phương án B']; startB(); break;
+    case 'next': goTo(S.order[S.idx]); return;
+    case 'reset':
+      if (S.screen==='run' && !confirm('Làm lại từ đầu? Mọi thao tác sẽ bị xóa.')) return;
+      stopTimers(); S = fresh(); break;
+    case 'finish': {
+      log(`Bấm "Xong" với ${S.todos.length} việc${b.sent.length ? ` + đã gửi ${b.sent.length} tin` : ''}`);
+      S.results.B = S.todos.map(t=>t.src);
+      S.replied.B = repliedNow();
+      stopTimers();
+      S.idx++;
+      if (S.rotation && S.idx < S.order.length){ S.screen = 'between'; break; }
+      S.screen = 'end'; S.log.push(S.rotation ? '— HẾT 3 PHƯƠNG ÁN —' : '— HẾT PHƯƠNG ÁN B —'); break; }
+
+    /* điều hướng trong ứng dụng */
+    case 'open': openChat(k, `Mở nhóm "${chatBy(k).name}"${S.read[k]?'':` (${unreadOf(chatBy(k)).length} tin chưa đọc)`}`); break;
+    case 'back': log('Về hộp thư'); S.view='inbox'; b.replyTo=null; b.picked=null; break;
+    case 'todo': log('Mở "Việc của tôi"'); S.view='todo'; b.picked=null; break;
+    case 'src': { const ch = chatOf(id); const fromDraft = !!el.closest('.aicard');
+      openChat(ch.k, `Xem tin gốc #${id} (${srcLabel(id)})`);
+      S.hl=id; if (fromDraft){ b.srcViews++; b.fromSrc=id; } else b.fromSrc=null; break; }
+    case 'b-top': b.fromSrc=null; b.toTop=true; break;
+    case 'undo': doUndo(); break;
+
+    /* Option B: bản tóm tắt nháp */
+    case 'b-run': {
+      const ch = chatBy(k), d = B(k), n = unreadOf(ch).length;
+      clearTimeout(d.timer);
+      d.status = 'loading';
+      log(`B: bấm "Tóm tắt" ở "${ch.name}" (${n} tin)`);
+      const delay = n >= 10 ? 2000 : 1200;
+      d.timer = setTimeout(()=>{
+        d.status = 'draft';
+        d.readyAt = Date.now();
+        d.items = buildDraftItems(ch);
+        log(`(hệ thống) Bản nháp hiện ra ở "${ch.name}" (${d.items.length} mục)`);
+        render();
+      }, delay);
+      break; }
+    case 'b-stop': {
+      const d = B(k); clearTimeout(d.timer); d.status = 'stopped';
+      log(`B: bấm "Dừng" khi AI đang đọc ở "${chatBy(k).name}"`); break; }
+    case 'b-tick': {
+      const it = bItem(k); if (!it || isSaved(it)) break;
+      it.on = !it.on;
+      log(`B: ${it.on?'tick':'bỏ tick'} mục ${k}${inChat()}`); break; }
+    case 'b-del': {
+      const d = B(S.chat), idx = d.items.findIndex(i=>i.k===k); if (idx<0) break;
+      const [item] = d.items.splice(idx, 1);
+      S.undo.push({type:'b-del', chat:S.chat, item, idx});
+      log(`B: xóa mục ${k} khỏi bản nháp${inChat()}`);
+      showToast('Đã xóa mục khỏi bản nháp'); break; }
+    case 'b-restore': {
+      const ch = chatBy(k), d = B(k);
+      d.items = buildDraftItems(ch);
+      d.items.forEach(it=>{ if (isSaved(it)) it.on = false; });
+      log(`B: khôi phục bản nháp gốc ở "${ch.name}"`); break; }
+    case 'b-close': B(k).status = 'closed'; log(`B: đóng bản tóm tắt ở "${chatBy(k).name}"`); break;
+    case 'b-reopen': {
+      const ch = chatBy(k), d = B(k);
+      d.status = 'draft';
+      if (!d.items.length) d.items = buildDraftItems(ch);
+      d.items.forEach(it=>{ if (isSaved(it)) it.on = false; });
+      b.toTop = true;
+      log(`B: mở lại bản tóm tắt ở "${ch.name}"`); break; }
+    case 'b-save': {
+      const ch = chatBy(k), d = B(k);
+      const chosen = d.items.filter(i=>i.on && !isSaved(i));
+      if (!chosen.length) break;
+      const ids = chosen.map(i=>addTodo(i.text, i.src, {bKey:i.k}).id);
+      const editedKs = chosen.filter(i=>i.edited).map(i=>i.k);
+      chosen.forEach(i=>{ i.on = false; });
+      S.undo.push({type:'add', ids, chat:k, bItems:chosen.map(i=>i.k), prevStatus:'draft'});
+      d.lastSavedCount = chosen.length;
+      d.status = 'saved';
+      log(`B: lưu ${chosen.length} mục ở "${ch.name}" (${chosen.map(i=>i.k).join(', ')}) — ${bSecs(k)}s sau khi bản nháp hiện, đã mở nguồn ${b.srcViews} lần${editedKs.length ? `, đã sửa chữ: ${editedKs.join(', ')}` : ''}`);
+      showToast(`Đã lưu ${chosen.length} mục vào Việc của tôi`); break; }
+
+    /* Trả lời tin nhắn (user tự gõ — Don't Act của AI) */
+    case 'b-pick': b.picked = b.picked===id ? null : id; break;
+    case 'b-reply': { const ch = chatOf(id); openChat(ch.k); b.replyTo=id; b.focus=true; b.picked=null; S.hl=id;
+      log(`B: bấm "Tự trả lời" tin #${id} (${srcLabel(id)})`); break; }
+    case 'b-reply-cancel': b.replyTo=null; log('B: bỏ trích dẫn trả lời'); break;
+    case 'b-send': {
+      const v = ((document.getElementById('cinput')||{}).value || b.draft).trim();
+      if (!v) return;
+      const n = b.sent.length ? b.sent[b.sent.length-1].n+1 : 1;
+      const replyTo = b.replyTo;
+      b.sent.push({n, chat:S.chat, replyTo, text:v, t:'11:26'});
+      S.undo.push({type:'reply', n});
+      log(replyTo ? `B: tự gõ và gửi trả lời tin #${replyTo} (${v.length} ký tự)` : `Gửi tin trong "${chatBy(S.chat).name}" không trích dẫn (${v.length} ký tự)`);
+      b.replyTo=null; b.draft=''; S.hl='sent'+n; showToast('Đã gửi'); break; }
+
+    /* Màn hình kết quả */
+    case 't-del': { const i = S.todos.findIndex(t=>t.id===id); const [td] = S.todos.splice(i,1); S.undo.push({type:'del', td, i}); log(`Kết quả: xóa việc (tin #${td.src})`); showToast('Đã xóa việc'); break; }
+    case 't-edit': S.todos.find(t=>t.id===id).editing = true; log('Kết quả: bấm Sửa'); break;
+    case 't-cancel': S.todos.find(t=>t.id===id).editing = false; break;
+    case 't-save': { const td = S.todos.find(t=>t.id===id); const v = document.getElementById('tedit'+id).value.trim();
+      if (v){ S.undo.push({type:'edit', id, prev:td.text}); td.text = v; } td.editing=false; log(`Kết quả: sửa chữ việc (tin #${td.src})`); break; }
+
+    case 'copylog': navigator.clipboard && navigator.clipboard.writeText(S.log.join('\n')); return;
+  }
+  render();
+});
+
+function doUndo(){
+  const u = S.undo.pop(); if (!u) return;
+  if (u.type==='add'){
+    S.todos = S.todos.filter(t=>!u.ids.includes(t.id));
+    if (u.chat){
+      const d = B(u.chat);
+      if (u.prevStatus) d.status = u.prevStatus;
+      (u.bItems||[]).forEach(k=>{ const it = d.items.find(i=>i.k===k); if (it) it.on = true; });
+    }
+  } else if (u.type==='b-del'){
+    const d = B(u.chat);
+    d.items.splice(u.idx, 0, u.item);
+    d.status = 'draft';
+  } else if (u.type==='del'){
+    S.todos.splice(u.i, 0, u.td);
+  } else if (u.type==='edit'){
+    const td = S.todos.find(t=>t.id===u.id); if (td) td.text = u.prev;
+  } else if (u.type==='reply'){
+    S.b.sent = S.b.sent.filter(s=>s.n!==u.n);
+  }
+  S.toast = null;
+  log('Bấm Hoàn tác');
+}
+
+/* ============ KHỞI ĐỘNG ============
+   - Đến từ option-a.html / option-c.html (luồng cả 3 phương án): nhận người thử / thứ tự / kết quả / nhật ký, chạy B ngay.
+   - Mở thẳng trang này: màn hình bắt đầu (chọn người thử, hoặc chỉ thử B). */
+const handoff = readHandoff();
+if (handoff && handoff.order && handoff.order[handoff.idx]==='B'){
+  Object.assign(S, {rotation:true, tester:handoff.tester, order:handoff.order, idx:handoff.idx,
+                    results:handoff.results||{}, replied:handoff.replied||{}, log:handoff.log||[]});
+  startB();
+}
+render();
+</script>
+</body>
+</html>
