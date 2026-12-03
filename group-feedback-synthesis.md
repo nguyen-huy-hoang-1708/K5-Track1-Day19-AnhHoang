@@ -4,11 +4,11 @@
 
 | Nội dung | Feedback 1: Hưng (Hoàng điều phối) | Feedback 2: Nhài (Trung điều phối) | Feedback 3: Thu (Đức điều phối) | Pattern lặp lại hoặc điểm đối lập |
 |---|---|---|---|---|
-| First Action | | | | |
-| Major Breakdown | | | | |
-| Control Taken | | | | |
-| Selected Option | Option … | Option … | Option … | |
-| Key Trade-off | | | | |
+| First Action | A: mở nhóm lớp rồi cuộn đọc tay, không bật bộ lọc | | | |
+| Major Breakdown | C: không duyệt đề xuất G3, G4 mà không nhận ra ("chưa có vấn đề gì lắm") | | | |
+| Control Taken | A: tự đổi hạn (gõ "10g30"); C: "Tự trả lời" mẹ (G6) | | | |
+| Selected Option | Option C | Option … | Option … | |
+| Key Trade-off | Giao AI phân loại, mình "chỉ cần lướt thêm 1 lần nữa" | | | |
 
 ## Quyết định của nhóm
 

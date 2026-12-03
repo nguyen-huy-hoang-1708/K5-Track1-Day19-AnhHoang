@@ -91,7 +91,7 @@ Link chạy cả 3 option theo thứ tự luân phiên: [prototype-link.md](prot
 
 | Phiên | Người điều phối | Tester (đã phỏng vấn ngày 17) | Thứ tự | Phiếu ghi | Dữ kiện quan sát chính |
 |---|---|---|---|---|---|
-| 1 | Nguyễn Huy Hoàng | Nguyễn Việt Hưng | A → B → C | [prototype-feedback-2A202603366.md](prototype-feedback-2A202603366.md) | ‹…› |
+| 1 | Nguyễn Huy Hoàng | Nguyễn Việt Hưng | A → B → C | [prototype-feedback-2A202603366.md](prototype-feedback-2A202603366.md) | Chọn C vì "tiện", nhưng C là lượt xử lý ít mục nhất (5/7, sót G3, G4 mà không nhận ra). Kết quả: A 6/7 (≈ 3 phút, không dùng bộ lọc ở nhóm lớp), B 7/7 (≈ 40 giây), C 5/7 (≈ 45 giây). Không mở Nguồn ở B và C |
 | 2 | Nguyễn Hoàng Trung | Nhài | B → C → A | [prototype-feedback-2A202603826.md](prototype-feedback-2A202603826.md) | ‹…› |
 | 3 | Trương Anh Đức | Đặng Minh Thu | C → A → B | [prototype-feedback-2A202604096.md](prototype-feedback-2A202604096.md) | ‹…› |
 
@@ -99,11 +99,11 @@ Link chạy cả 3 option theo thứ tự luân phiên: [prototype-link.md](prot
 
 | Nội dung | Hưng | Nhài | Thu | Pattern / đối lập |
 |---|---|---|---|---|
-| First Action | | | | |
-| Major Breakdown | | | | |
-| Control Taken | | | | |
-| Selected Option | | | | |
-| Key Trade-off | | | | |
+| First Action | A: mở nhóm lớp rồi cuộn đọc tay, không bật bộ lọc | | | |
+| Major Breakdown | C: không duyệt đề xuất G3, G4 mà không nhận ra ("chưa có vấn đề gì lắm") | | | |
+| Control Taken | A: tự đổi hạn (gõ "10g30"); C: "Tự trả lời" mẹ (G6) | | | |
+| Selected Option | C | | | |
+| Key Trade-off | Giao AI phân loại, mình "chỉ cần lướt thêm 1 lần nữa" | | | |
 
 - **Next Change (duy nhất):** ‹…›
 - **Dữ kiện dẫn tới quyết định:** ‹…›
@@ -120,9 +120,10 @@ Chi tiết ở [ai-support-log.md](ai-support-log.md).
 - sinh 41 tin nhắn hư cấu và kết quả AI dựng sẵn (canned output);
 - viết mã prototype HTML;
 - soạn kịch bản test;
-- dựng khung trống cho các phiếu ghi.
+- dựng khung trống cho các phiếu ghi;
+- xem lại video phiên thử với Hưng (bóc băng, đọc khung hình) và điền phần quan sát trong phiếu ghi của Hoàng.
 
-**AI không viết:** quan sát của tester, quote, Next Change, phần đóng góp cá nhân.
+**AI không viết:** Next Change, phần đóng góp cá nhân. AI không bịa quan sát hay quote: mọi quan sát và quote đều lấy từ video, có mốc thời gian.
 
 **Phần nhóm đã tự sửa hoặc bác bỏ:** ‹Nhóm điền sau khi rà lại›
 
