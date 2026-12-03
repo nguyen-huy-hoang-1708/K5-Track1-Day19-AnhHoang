@@ -79,7 +79,10 @@ Link chạy cả 3 option theo thứ tự luân phiên: [prototype-link.md](prot
 
 **Trương Anh Đức — 2A202604096**
 
-‹Tự viết›
+- **Option phụ trách:** Option C — *Trợ lý tự phát hiện và đề xuất* ([prototype/option-c.html](prototype/option-c.html)). Trợ lý tự đọc tin chưa đọc khi mở nhóm, đánh ★ dưới tin có việc, mình Duyệt / Bỏ qua từng mục hoặc duyệt cả nhóm, chọn giờ nhắc, tự gõ trả lời; chạy được ở cả 3 nhóm chat.
+- **Đóng góp vào Human–AI Decision Table:** cột Option C trong [three-option-design-sheet.md](three-option-design-sheet.md). *Expectation:* đầu thẻ nói rõ trợ lý đã đọc bao nhiêu tin và không tự trả lời hay gửi tin thay mình. *Agency:* Act = đánh dấu và đề xuất; Ask = mình duyệt từng mục; Don't Act = không tự trả lời mẹ / Khánh, không tự chuyển tiền phòng. *Evidence:* ★ ngay dưới tin gốc, link Nguồn, độ chắc. *Control & Recovery:* nút Tắt trợ lý, Hoàn tác từng mục, đổi giờ nhắc hoặc "Không nhắc".
+- **Hỗ trợ đồng đội:** mở rộng dữ liệu mẫu từ 1 thành 3 nhóm chat khác bối cảnh (Lớp, Gia đình, Phòng trọ 12), thêm G6, G7, D2 vào đáp án và i7, i8 vào canned output; viết [prototype/yeu-cau-format-option.md](prototype/yeu-cau-format-option.md) (phần giao diện chung, dữ liệu chung, giao thức chuyển trang `#k5=`, lệnh đối chiếu dữ liệu) để Hoàng và Trung dựng A, B cùng format; viết [kich-ban-test.md](kich-ban-test.md) cho 3 người điều phối.
+- **Phiên thử đã điều phối:** phiên Người thử 3 với **Đặng Minh Thu**, thứ tự `C → A → B`, ghi ở [prototype-feedback-2A202604096.md](prototype-feedback-2A202604096.md). Thu chọn B; ở C (phương án của mình) Thu hỏi 4 lần vì chưa hiểu Duyệt / Tự trả lời / Bỏ qua và không mở 2 nhóm phụ. Đây là bằng chứng ngược với kỳ vọng của mình về C.
 
 **Nguyễn Hoàng Trung — 2A202603826**
 
@@ -128,8 +131,15 @@ Chi tiết ở [ai-support-log.md](ai-support-log.md).
 
 **AI không viết:** Next Change, phần đóng góp cá nhân. AI không bịa quan sát hay quote: mọi quan sát và quote đều lấy từ video, có mốc thời gian.
 
-**Phần nhóm đã tự sửa hoặc bác bỏ:** ‹Nhóm điền sau khi rà lại›
+**Phần nhóm đã tự sửa hoặc bác bỏ:**
+
+- **Đức:**
+  - Bác bỏ cách để cả 3 option chung một file `index.html` mà AI dựng ban đầu: tách C thành trang riêng, sau đó xóa hẳn `index.html` để mỗi người tự dựng trang của mình.
+  - Bác bỏ hộp thư nhiều nhóm trùng bối cảnh: chỉ giữ 3 nhóm khác nhau (Lớp, Gia đình, Phòng trọ 12).
+  - Tự quyết thêm tin chưa đọc có việc thật vào 2 nhóm phụ, để kiểm tra tester có tự mở nhóm khác không.
+  - Tự điền số liệu phiên Thu (G1–G7, số lần hỏi, câu trả lời Relevant Context Question); AI không điền các ô này.
+- ‹Hoàng, Trung bổ sung›
 
 **Đức và Trung:**
-- **Trương Anh Đức:** dùng Claude (Anthropic) để hoàn thiện và tách Option C thành trang độc lập, bổ sung 2 nhóm chat (Gia đình, Phòng trọ 12), viết quy ước format chung, kịch bản test và chép quan sát phiên Thu vào phiếu/synthesis (chi tiết dòng #8 và #12 trong [ai-support-log.md](ai-support-log.md)).
+- **Trương Anh Đức:** dùng Claude (Anthropic) để hoàn thiện và tách Option C thành trang độc lập, bổ sung 2 nhóm chat (Gia đình, Phòng trọ 12), viết quy ước format chung, kịch bản test chép quan sát phiên Thu vào phiếu/synthesis.
 - **Nguyễn Hoàng Trung:** dùng Antigravity / Gemini (Google) để dựng lại `prototype/option-b.html` theo format 70/30 chung, cập nhật mục Option B trong `three-option-design-sheet.md` và `prototype-link.md`, soạn kịch bản điều phối thứ tự `B → C → A`, bóc tách lời nói/thao tác từ video phỏng vấn thật `Interview_Nhai.MOV` vào phiếu feedback và xử lý gộp bảng tổng hợp sau khi merge (chi tiết dòng #10–#11 trong [ai-support-log.md](ai-support-log.md)). Trung trực tiếp rà soát lại đối chiếu với video gốc.
