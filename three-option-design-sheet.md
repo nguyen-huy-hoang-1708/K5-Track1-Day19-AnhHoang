@@ -135,6 +135,8 @@ Không option nào bị cố tình làm tệ hơn.
 
 ## Chặng 5: Kịch bản thử nghiệm
 
+> Bản chạy phiên đầy đủ (lời dẫn nguyên văn, mốc phút, điểm quan sát từng option, xử lý sự cố): [kich-ban-test.md](kich-ban-test.md).
+
 **Relevant Context Question:**
 
 > "Gần đây bạn có từng gặp khó khăn khi **mở lại một nhóm chat lớp đông người có rất nhiều tin chưa đọc và phải tìm xem có gì liên quan đến mình** không?"

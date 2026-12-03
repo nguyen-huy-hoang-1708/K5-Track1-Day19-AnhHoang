@@ -25,8 +25,10 @@
 
 | | A | B | C |
 |---|---|---|---|
-| Số mục thật lưu được (G1–G5) | /5 | /5 | /5 |
+| Số mục thật xử lý được (G1–G7; G5, G6 tính cả "đã tự trả lời") | /7 | /7 | /7 |
+| Có tự mở Gia đình / Phòng trọ 12? | | | |
 | Lưu nhầm D1 (poster Nhóm 3)? | | | |
+| Lưu nhầm D2 (mẹ dặn Hân)? | | | |
 | Số lần hỏi người điều phối (Help Needed) | | | |
 
 ## 4 tầng tư duy

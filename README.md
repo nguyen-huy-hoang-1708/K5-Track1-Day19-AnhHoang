@@ -5,6 +5,7 @@
 | File | Nội dung |
 |---|---|
 | [three-option-design-sheet.md](three-option-design-sheet.md) | Comparison Contract, Distance Check, Human–AI Decision Table, annotation, kịch bản test |
+| [kich-ban-test.md](kich-ban-test.md) | Kịch bản phiên thử cho người điều phối: lời dẫn nguyên văn, mốc thời gian, điểm quan sát A/B/C, xử lý sự cố |
 | [prototype-link.md](prototype-link.md) | Link vào 3 micro-prototype A/B/C |
 | [du-lieu-mau.md](du-lieu-mau.md) | Dữ liệu mẫu dùng chung cho A/B/C: 3 nhóm chat, 47 tin chưa đọc hư cấu, đáp án, canned AI output |
 | `prototype-feedback-<MHV>.md` | Phiếu ghi phiên thử, mỗi người điều phối một file |
