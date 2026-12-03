@@ -102,15 +102,15 @@ Link chạy cả 3 option theo thứ tự luân phiên: [prototype-link.md](prot
 
 | Nội dung | Hưng | Nhài | Thu | Pattern / đối lập |
 |---|---|---|---|---|
-| First Action | A: mở nhóm lớp rồi cuộn đọc tay, không bật bộ lọc |  | B/C: đọc hội thoại trước rồi mới để ý nút AI tóm tắt; A: để ý tag trước |  |
-| Major Breakdown | C: không duyệt đề xuất G3, G4 mà không nhận ra ("chưa có vấn đề gì lắm") |  | Chưa hiểu Duyệt / Tự trả lời / Bỏ qua; lúc đầu chưa thấy nút "Việc của tôi" |  |
-| Control Taken | A: tự đổi hạn (gõ "10g30"); C: "Tự trả lời" mẹ (G6) |  | C: hạn chỉ chọn cố định; B: sửa được hạn và tên task |  |
-| Selected Option | C |  | B |  |
-| Key Trade-off | Giao AI phân loại, mình "chỉ cần lướt thêm 1 lần nữa" |  | Muốn B + tag của A, tag phải phù hợp từng đoạn hội thoại |  |
+| First Action | A: mở nhóm lớp rồi cuộn đọc tay, không bật bộ lọc | B: mở nhóm lớp (41 tin), lướt nhanh cuối chat rồi bấm *"✨ Tóm tắt"* (*"em lười đọc"*) | B/C: đọc hội thoại trước rồi mới để ý nút AI tóm tắt; A: để ý tag trước | **3/3** đều lướt/đọc hội thoại trước rồi mới dùng công cụ lọc hoặc AI |
+| Major Breakdown | C: không duyệt đề xuất G3, G4 mà không nhận ra (*"chưa có vấn đề gì lắm"*) | Không phân biệt được B vs C (hỏi *"điểm khác nhau là gì?"*); bỏ quên Gia đình / Phòng trọ ở B & C; 0 lần mở Nguồn → sót G3; ở A lọc ra 8 tin nhưng lưu 0/7 | Chưa hiểu Duyệt / Tự trả lời / Bỏ qua (hỏi 4 lần ở C); lúc đầu chưa thấy *"Việc của tôi"*; riêng C không mở 2 nhóm phụ | **C gây nhiều trục trặc nhất (3/3)**; **2/3** (Hưng, Nhài) không mở Nguồn → sót việc thật; bộ lọc cố định của **A** ra 0 tin ở nhóm ngoài lớp |
+| Control Taken | A: tự đổi hạn (gõ `"10g30"`); C: *"Tự trả lời"* mẹ (G6); B: giữ không tick D1 | B: bỏ tick (`i5`, `i4`) trước khi Lưu (không sửa chữ). C: Duyệt từng mục + Bỏ qua (`i5`, `i6`) + Duyệt mục Cao. A: bật cả 4 bộ lọc | C: hạn chỉ chọn cố định; B: sửa được hạn và tên task trong *"Việc của tôi"* | Hưng & Nhài ít sửa tay, còn Thu coi trọng quyền tự chỉnh hạn/tên việc ở **B**. Cả 3 đều tránh được D1/D2 |
+| Selected Option | C | B hoặc C *(không chọn A)* | B | **0/3 chọn A thuần túy; 3/3 nghiêng về B/C**; B cho kết quả ổn định nhất (Hưng 7/7, Thu 7/7 & 0 hỏi) |
+| Key Trade-off | Giao AI phân loại & gợi ý giờ nhắc, mình *"chỉ cần lướt thêm 1 lần nữa"* | Giao AI tóm tắt/đề xuất để tránh sót tin không tag như A; tin AI hoàn toàn ở khâu trích xuất | Chọn B vì sửa được hạn/tên việc; muốn thêm tag của A nhưng phải hợp từng đoạn hội thoại | Đánh đổi giữa **tốc độ/nhắc giờ (C)** và **quyền sửa + ít hiểu nhầm (B)** |
 
-- **Next Change (duy nhất):** ‹…›
-- **Dữ kiện dẫn tới quyết định:** ‹…›
-- **Still Unproven:** ‹…›
+- **Next Change (duy nhất):** Chọn **Option B** (user chủ động bấm Tóm tắt, sửa được tên việc và hạn tự do) làm nền tảng duy nhất, và bổ sung **trích đoạn ngắn của tin gốc kèm chỉ báo mục chưa xử lý / nhóm chưa đọc khác ngay trên thẻ bản nháp** để giảm bỏ sót mà không buộc user bấm link *"Nguồn ↗"*. *(Bản tổng hợp từ 3 phiếu — cả nhóm rà lại khi chốt nộp.)*
+- **Dữ kiện dẫn tới quyết định:** Hưng đạt 7/7 ở B (~40s) nhưng chỉ 5/7 ở C (sót G3, G4 không nhận ra, 0 lần mở Nguồn — `prototype-feedback-2A202603366.md`); Nhài không phân biệt được B vs C, 0 lần mở Nguồn và bỏ quên 2 nhóm phụ ở B/C (`prototype-feedback-2A202603826.md`); Thu chọn B (7/7, 0 hỏi) vì sửa được tên việc & hạn, còn ở C hỏi 4 lần và không mở 2 nhóm phụ (`prototype-feedback-2A202604096.md`).
+- **Still Unproven:** AI thật có hiểu đúng hạn tương đối (*"ngày mai", "ngày kia"*) trên nhóm chat hàng trăm tin thực tế không; đặt sẵn trích đoạn tin gốc trên thẻ có đủ khiến user (vốn tin AI như Hưng, Nhài) phát hiện lỗi khi có hậu quả thật không; và ảnh hưởng của hiệu ứng thứ tự thử trên cỡ mẫu 3 người.
 
 ## 6. AI Support Log
 
@@ -131,5 +131,5 @@ Chi tiết ở [ai-support-log.md](ai-support-log.md).
 **Phần nhóm đã tự sửa hoặc bác bỏ:** ‹Nhóm điền sau khi rà lại›
 
 **Đức và Trung:**
-- **Trương Anh Đức:** dùng Claude (Anthropic) để hoàn thiện và tách Option C thành trang độc lập, bổ sung 2 nhóm chat (Gia đình, Phòng trọ 12), viết quy ước format chung và kịch bản test (chi tiết dòng #8 trong [ai-support-log.md](ai-support-log.md)).
-- **Nguyễn Hoàng Trung:** dùng Antigravity / Gemini (Google) để dựng lại `prototype/option-b.html` theo format 70/30 chung, cập nhật mục Option B trong `three-option-design-sheet.md` và `prototype-link.md`, soạn kịch bản điều phối thứ tự `B → C → A`, và hỗ trợ bóc tách lời nói/thao tác từ video phỏng vấn thật `Interview_Nhai.MOV` vào bản nháp phiếu feedback và phần của Trung trong README (chi tiết dòng #10–#11 trong [ai-support-log.md](ai-support-log.md)). Trung trực tiếp rà soát lại đối chiếu với video gốc.
+- **Trương Anh Đức:** dùng Claude (Anthropic) để hoàn thiện và tách Option C thành trang độc lập, bổ sung 2 nhóm chat (Gia đình, Phòng trọ 12), viết quy ước format chung, kịch bản test và chép quan sát phiên Thu vào phiếu/synthesis (chi tiết dòng #8 và #12 trong [ai-support-log.md](ai-support-log.md)).
+- **Nguyễn Hoàng Trung:** dùng Antigravity / Gemini (Google) để dựng lại `prototype/option-b.html` theo format 70/30 chung, cập nhật mục Option B trong `three-option-design-sheet.md` và `prototype-link.md`, soạn kịch bản điều phối thứ tự `B → C → A`, bóc tách lời nói/thao tác từ video phỏng vấn thật `Interview_Nhai.MOV` vào phiếu feedback và xử lý gộp bảng tổng hợp sau khi merge (chi tiết dòng #10–#11 trong [ai-support-log.md](ai-support-log.md)). Trung trực tiếp rà soát lại đối chiếu với video gốc.
