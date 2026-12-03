@@ -75,7 +75,13 @@ Link chạy cả 3 option theo thứ tự luân phiên: [prototype-link.md](prot
 
 **Nguyễn Huy Hoàng — 2A202603366**
 
-‹Tự viết›
+- **Option phụ trách:** Option A — Lọc & lưu việc thủ công không dùng AI (prototype/option-a.html), dựng theo chuẩn giao diện chung 70/30 dùng cho cả 3 nhóm chat (K5 · Track 1 – Cả lớp, Gia đình, Phòng trọ 12), làm mốc đối chứng (baseline) cho hai phương án dùng AI.
+
+- **Đóng góp vào Human–AI Decision Table:** cột Option A trong three-option-design-sheet.md (baseline người dùng tự kiểm soát hoàn toàn: Expectation rõ ràng không có AI can thiệp, Agency 100% do người dùng chủ động lọc và lưu việc từ tin gốc, Evidence gắn trực tiếp với nguyên văn tin nhắn, Control & Recovery qua bộ lọc nhanh và bảng "Lưu thành việc" cho phép chỉnh hạn linh hoạt).
+
+- **Hỗ trợ đồng đội:** phối hợp đồng bộ dữ liệu mẫu 3 nhóm chat, giao thức chuyển trang #k5= và kiểm tra khớp với trang của Đức (C) và Trung (B) để cả nhóm chạy thử nghiệm liền mạch 3 phương án.
+
+- **Phiên thử đã điều phối:** phiên Người thử 1 với Nguyễn Việt Hưng tại lớp, thứ tự A → B → C, ghi nhận hành vi từ video màn hình và phỏng vấn so sánh vào prototype-feedback-2A202603366.md (phát hiện Hưng chọn C vì tiện nhưng lại bỏ sót 2 việc G3, G4 và không nhận ra, trong khi B đạt đủ 7/7).
 
 **Trương Anh Đức — 2A202604096**
 
@@ -133,6 +139,10 @@ Chi tiết ở [ai-support-log.md](ai-support-log.md).
 
 **Phần nhóm đã tự sửa hoặc bác bỏ:**
 
+- **Hoàng:**
+  - Tự dựng trang `prototype/option-a.html` làm baseline thủ công không dùng AI, lược bỏ các nút hỗ trợ AI để giữ đúng vai trò đối chứng với B và C, đồng thời đối chiếu lại toàn bộ dữ liệu mẫu 3 nhóm chat và giao thức chuyển trang `#k5=` với trang của Đức và Trung.
+  - Tự xem lại toàn bộ video màn hình `videotest.mp4` để đếm tay số mục xử lý được (G1–G7), ước lượng thời gian từng lượt và sửa lại các lỗi nhận dạng trong bản bóc băng tự động từ `videohoi.mp4` trước khi đưa vào quote.
+  - Không dùng nguyên bản nháp diễn giải của AI mà tự đối chiếu hành vi thực tế của Hưng (chọn C vì tiện nhưng bỏ sót G3, G4 và không nhận ra) để tự quyết định hướng sửa đổi trong phần *DECIDED — Next Change*.
 - **Đức:**
   - Bác bỏ cách để cả 3 option chung một file `index.html` mà AI dựng ban đầu: tách C thành trang riêng, sau đó xóa hẳn `index.html` để mỗi người tự dựng trang của mình.
   - Bác bỏ hộp thư nhiều nhóm trùng bối cảnh: chỉ giữ 3 nhóm khác nhau (Lớp, Gia đình, Phòng trọ 12).
