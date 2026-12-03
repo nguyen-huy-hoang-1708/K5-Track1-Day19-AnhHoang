@@ -93,17 +93,17 @@ Link chạy cả 3 option theo thứ tự luân phiên: [prototype-link.md](prot
 |---|---|---|---|---|---|
 | 1 | Nguyễn Huy Hoàng | Nguyễn Việt Hưng | A → B → C | [prototype-feedback-2A202603366.md](prototype-feedback-2A202603366.md) | Chọn C vì "tiện", nhưng C là lượt xử lý ít mục nhất (5/7, sót G3, G4 mà không nhận ra). Kết quả: A 6/7 (≈ 3 phút, không dùng bộ lọc ở nhóm lớp), B 7/7 (≈ 40 giây), C 5/7 (≈ 45 giây). Không mở Nguồn ở B và C |
 | 2 | Nguyễn Hoàng Trung | Nhài | B → C → A | [prototype-feedback-2A202603826.md](prototype-feedback-2A202603826.md) | ‹…› |
-| 3 | Trương Anh Đức | Đặng Minh Thu | C → A → B | [prototype-feedback-2A202604096.md](prototype-feedback-2A202604096.md) | ‹…› |
+| 3 | Trương Anh Đức | Đặng Minh Thu | C → A → B | [prototype-feedback-2A202604096.md](prototype-feedback-2A202604096.md) | Chọn B. Chưa hiểu Duyệt / Tự trả lời / Bỏ qua (dừng chuột, cau mày); ở C hạn chỉ chọn cố định, B sửa được hạn và tên task; hỏi AI có hiểu "ngày mai, ngày kia" không |
 
 **Bảng tổng hợp 3 phiên:** chép từ [group-feedback-synthesis.md](group-feedback-synthesis.md).
 
 | Nội dung | Hưng | Nhài | Thu | Pattern / đối lập |
 |---|---|---|---|---|
-| First Action | A: mở nhóm lớp rồi cuộn đọc tay, không bật bộ lọc | | | |
-| Major Breakdown | C: không duyệt đề xuất G3, G4 mà không nhận ra ("chưa có vấn đề gì lắm") | | | |
-| Control Taken | A: tự đổi hạn (gõ "10g30"); C: "Tự trả lời" mẹ (G6) | | | |
-| Selected Option | C | | | |
-| Key Trade-off | Giao AI phân loại, mình "chỉ cần lướt thêm 1 lần nữa" | | | |
+| First Action | A: mở nhóm lớp rồi cuộn đọc tay, không bật bộ lọc |  | B/C: đọc hội thoại trước rồi mới để ý nút AI tóm tắt; A: để ý tag trước |  |
+| Major Breakdown | C: không duyệt đề xuất G3, G4 mà không nhận ra ("chưa có vấn đề gì lắm") |  | Chưa hiểu Duyệt / Tự trả lời / Bỏ qua; lúc đầu chưa thấy nút "Việc của tôi" |  |
+| Control Taken | A: tự đổi hạn (gõ "10g30"); C: "Tự trả lời" mẹ (G6) |  | C: hạn chỉ chọn cố định; B: sửa được hạn và tên task |  |
+| Selected Option | C |  | B |  |
+| Key Trade-off | Giao AI phân loại, mình "chỉ cần lướt thêm 1 lần nữa" |  | Muốn B + tag của A, tag phải phù hợp từng đoạn hội thoại |  |
 
 - **Next Change (duy nhất):** ‹…›
 - **Dữ kiện dẫn tới quyết định:** ‹…›
