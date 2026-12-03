@@ -83,7 +83,10 @@ Link chạy cả 3 option theo thứ tự luân phiên: [prototype-link.md](prot
 
 **Nguyễn Hoàng Trung — 2A202603826**
 
-‹Tự viết›
+- **Option phụ trách:** Option B — *Bản tóm tắt nháp (Co-creation, mức tự trị trung bình)* ([prototype/option-b.html](prototype/option-b.html)), dựng theo đúng quy ước 70/30 dùng chung với Option A và C, áp dụng cho cả 3 nhóm chat (Lớp 41 tin, Gia đình 3 tin, Phòng trọ 12 có 3 tin).
+- **Đóng góp vào Human–AI Decision Table & Design Sheet:** hoàn thiện 4 trụ cột thiết kế và prototype annotation của Option B trong [three-option-design-sheet.md](three-option-design-sheet.md): làm rõ ranh giới *Expectation* (phạm vi đọc từng nhóm, không đọc file/ảnh/email), *Agency & Don't Act* (mục độ chắc Thấp mặc định không tick; AI không tự trả lời `i3`/`i7` và không tự chuyển tiền `i8`, chỉ cho phép lưu việc hoặc tự gõ qua nút *"↪ Tự trả lời"*), *Evidence* (badge độ chắc + lý do + link *"Nguồn ↗"* kèm nút *"↑ Về bản tóm tắt nháp"*), và *Control & Recovery* (*■ Dừng*, sửa chữ tại chỗ, xóa mục / Hoàn tác, đóng-mở lại không mất chỉnh sửa, khóa mục đã lưu tránh trùng).
+- **Hỗ trợ đồng đội:** đồng bộ giao thức chuyển trang `#k5=` và đối chiếu kiểm tra khớp 100% cả 6 mảng dữ liệu chung (`MSGS`, `GD_MSGS`, `PT_MSGS`, `CHATS`, `TRUTH`, `ITEMS`) với trang của Hoàng (A) và Đức (C), cập nhật [prototype-link.md](prototype-link.md) để luồng luân phiên 3 phương án chạy thông suốt.
+- **Phiên thử đã điều phối:** điều phối phiên Người thử 2 với **Nhài** theo thứ tự `B → C → A`, ghi nhận dữ kiện quan sát vào [prototype-feedback-2A202603826.md](prototype-feedback-2A202603826.md).
 
 ## 5. Dữ liệu kiểm thử & Bài học
 
@@ -92,18 +95,18 @@ Link chạy cả 3 option theo thứ tự luân phiên: [prototype-link.md](prot
 | Phiên | Người điều phối | Tester (đã phỏng vấn ngày 17) | Thứ tự | Phiếu ghi | Dữ kiện quan sát chính |
 |---|---|---|---|---|---|
 | 1 | Nguyễn Huy Hoàng | Nguyễn Việt Hưng | A → B → C | [prototype-feedback-2A202603366.md](prototype-feedback-2A202603366.md) | ‹…› |
-| 2 | Nguyễn Hoàng Trung | Nhài | B → C → A | [prototype-feedback-2A202603826.md](prototype-feedback-2A202603826.md) | ‹…› |
+| 2 | Nguyễn Hoàng Trung | Nhài | B → C → A | [prototype-feedback-2A202603826.md](prototype-feedback-2A202603826.md) | B: 3/7 (lưu G1, G2, G5; tự bỏ tick G3, G4; 0 lần mở Nguồn). C: 3/7 (duyệt G1, G2, G4; bỏ qua G3, sót G5; 0 lần mở Nguồn; hỏi điểm khác giữa B & C). A: mở đủ 3 nhóm, bật đủ 4 bộ lọc ra 8/41 tin nhưng lưu 0/7. Không lưu nhầm D1/D2. Chọn **"B hoặc C"** vì thấy B và C giống nhau, không chọn A vì sợ sót tin bạn nhắc không tag; nói *"hoàn toàn tin tưởng AI"* ở khâu tóm tắt/trích xuất. |
 | 3 | Trương Anh Đức | Đặng Minh Thu | C → A → B | [prototype-feedback-2A202604096.md](prototype-feedback-2A202604096.md) | ‹…› |
 
 **Bảng tổng hợp 3 phiên:** chép từ [group-feedback-synthesis.md](group-feedback-synthesis.md).
 
 | Nội dung | Hưng | Nhài | Thu | Pattern / đối lập |
 |---|---|---|---|---|
-| First Action | | | | |
-| Major Breakdown | | | | |
-| Control Taken | | | | |
-| Selected Option | | | | |
-| Key Trade-off | | | | |
+| First Action | | Mở nhóm lớp (41 tin), lướt nhanh cuối chat rồi bấm *"✨ Tóm tắt"* ("em lười đọc") | | |
+| Major Breakdown | | Không phân biệt được B vs C (hỏi *"điểm khác nhau là gì?"*); không mở Gia đình / Phòng trọ ở B & C; 0 lần mở Nguồn dẫn tới bỏ sót việc thật (G3); ở A lọc xong nhưng lưu 0/7 | | |
+| Control Taken | | B: bỏ tick (`i5`, `i4`) trước khi Lưu (không sửa chữ, không Dừng). C: Duyệt từng mục + Bỏ qua (`i5`, `i6`) + Duyệt mục Cao (không đổi giờ nhắc). A: bật cả 4 bộ lọc | | |
+| Selected Option | | **Option B hoặc C** *(không chọn A)* | | |
+| Key Trade-off | | Chấp nhận giao AI tóm tắt/đề xuất để đỡ phải đọc & lọc thủ công (tránh sót tin bạn nhắc không tag như ở A); tin AI hoàn toàn ở khâu trích xuất mà không cần tự kiểm nguồn | | |
 
 - **Next Change (duy nhất):** ‹…›
 - **Dữ kiện dẫn tới quyết định:** ‹…›
@@ -126,4 +129,6 @@ Chi tiết ở [ai-support-log.md](ai-support-log.md).
 
 **Phần nhóm đã tự sửa hoặc bác bỏ:** ‹Nhóm điền sau khi rà lại›
 
-**Đức và Trung:** ‹tự khai nếu có dùng AI›
+**Đức và Trung:**
+- **Trương Anh Đức:** dùng Claude (Anthropic) để hoàn thiện và tách Option C thành trang độc lập, bổ sung 2 nhóm chat (Gia đình, Phòng trọ 12), viết quy ước format chung và kịch bản test (chi tiết dòng #8 trong [ai-support-log.md](ai-support-log.md)).
+- **Nguyễn Hoàng Trung:** dùng Antigravity / Gemini (Google) để dựng lại `prototype/option-b.html` theo format 70/30 chung, cập nhật mục Option B trong `three-option-design-sheet.md` và `prototype-link.md`, soạn kịch bản điều phối thứ tự `B → C → A`, và hỗ trợ bóc tách lời nói/thao tác từ video phỏng vấn thật `Interview_Nhai.MOV` vào bản nháp phiếu feedback và phần của Trung trong README (chi tiết dòng #10–#11 trong [ai-support-log.md](ai-support-log.md)). Trung trực tiếp rà soát lại đối chiếu với video gốc.
