@@ -94,19 +94,19 @@ Link chạy cả 3 option theo thứ tự luân phiên: [prototype-link.md](prot
 
 | Phiên | Người điều phối | Tester (đã phỏng vấn ngày 17) | Thứ tự | Phiếu ghi | Dữ kiện quan sát chính |
 |---|---|---|---|---|---|
-| 1 | Nguyễn Huy Hoàng | Nguyễn Việt Hưng | A → B → C | [prototype-feedback-2A202603366.md](prototype-feedback-2A202603366.md) | ‹…› |
+| 1 | Nguyễn Huy Hoàng | Nguyễn Việt Hưng | A → B → C | [prototype-feedback-2A202603366.md](prototype-feedback-2A202603366.md) | Chọn C vì "tiện", nhưng C là lượt xử lý ít mục nhất (5/7, sót G3, G4 mà không nhận ra). Kết quả: A 6/7 (≈ 3 phút, không dùng bộ lọc ở nhóm lớp), B 7/7 (≈ 40 giây), C 5/7 (≈ 45 giây). Không mở Nguồn ở B và C |
 | 2 | Nguyễn Hoàng Trung | Nhài | B → C → A | [prototype-feedback-2A202603826.md](prototype-feedback-2A202603826.md) | B: 3/7 (lưu G1, G2, G5; tự bỏ tick G3, G4; 0 lần mở Nguồn). C: 3/7 (duyệt G1, G2, G4; bỏ qua G3, sót G5; 0 lần mở Nguồn; hỏi điểm khác giữa B & C). A: mở đủ 3 nhóm, bật đủ 4 bộ lọc ra 8/41 tin nhưng lưu 0/7. Không lưu nhầm D1/D2. Chọn **"B hoặc C"** vì thấy B và C giống nhau, không chọn A vì sợ sót tin bạn nhắc không tag; nói *"hoàn toàn tin tưởng AI"* ở khâu tóm tắt/trích xuất. |
-| 3 | Trương Anh Đức | Đặng Minh Thu | C → A → B | [prototype-feedback-2A202604096.md](prototype-feedback-2A202604096.md) | ‹…› |
+| 3 | Trương Anh Đức | Đặng Minh Thu | C → A → B | [prototype-feedback-2A202604096.md](prototype-feedback-2A202604096.md) | Chọn B. Chưa hiểu Duyệt / Tự trả lời / Bỏ qua (dừng chuột, cau mày); ở C hạn chỉ chọn cố định, B sửa được hạn và tên task; hỏi AI có hiểu "ngày mai, ngày kia" không |
 
 **Bảng tổng hợp 3 phiên:** chép từ [group-feedback-synthesis.md](group-feedback-synthesis.md).
 
 | Nội dung | Hưng | Nhài | Thu | Pattern / đối lập |
 |---|---|---|---|---|
-| First Action | | Mở nhóm lớp (41 tin), lướt nhanh cuối chat rồi bấm *"✨ Tóm tắt"* ("em lười đọc") | | |
-| Major Breakdown | | Không phân biệt được B vs C (hỏi *"điểm khác nhau là gì?"*); không mở Gia đình / Phòng trọ ở B & C; 0 lần mở Nguồn dẫn tới bỏ sót việc thật (G3); ở A lọc xong nhưng lưu 0/7 | | |
-| Control Taken | | B: bỏ tick (`i5`, `i4`) trước khi Lưu (không sửa chữ, không Dừng). C: Duyệt từng mục + Bỏ qua (`i5`, `i6`) + Duyệt mục Cao (không đổi giờ nhắc). A: bật cả 4 bộ lọc | | |
-| Selected Option | | **Option B hoặc C** *(không chọn A)* | | |
-| Key Trade-off | | Chấp nhận giao AI tóm tắt/đề xuất để đỡ phải đọc & lọc thủ công (tránh sót tin bạn nhắc không tag như ở A); tin AI hoàn toàn ở khâu trích xuất mà không cần tự kiểm nguồn | | |
+| First Action | A: mở nhóm lớp rồi cuộn đọc tay, không bật bộ lọc |  | B/C: đọc hội thoại trước rồi mới để ý nút AI tóm tắt; A: để ý tag trước |  |
+| Major Breakdown | C: không duyệt đề xuất G3, G4 mà không nhận ra ("chưa có vấn đề gì lắm") |  | Chưa hiểu Duyệt / Tự trả lời / Bỏ qua; lúc đầu chưa thấy nút "Việc của tôi" |  |
+| Control Taken | A: tự đổi hạn (gõ "10g30"); C: "Tự trả lời" mẹ (G6) |  | C: hạn chỉ chọn cố định; B: sửa được hạn và tên task |  |
+| Selected Option | C |  | B |  |
+| Key Trade-off | Giao AI phân loại, mình "chỉ cần lướt thêm 1 lần nữa" |  | Muốn B + tag của A, tag phải phù hợp từng đoạn hội thoại |  |
 
 - **Next Change (duy nhất):** ‹…›
 - **Dữ kiện dẫn tới quyết định:** ‹…›
@@ -123,9 +123,10 @@ Chi tiết ở [ai-support-log.md](ai-support-log.md).
 - sinh 41 tin nhắn hư cấu và kết quả AI dựng sẵn (canned output);
 - viết mã prototype HTML;
 - soạn kịch bản test;
-- dựng khung trống cho các phiếu ghi.
+- dựng khung trống cho các phiếu ghi;
+- xem lại video phiên thử với Hưng (bóc băng, đọc khung hình) và điền phần quan sát trong phiếu ghi của Hoàng.
 
-**AI không viết:** quan sát của tester, quote, Next Change, phần đóng góp cá nhân.
+**AI không viết:** Next Change, phần đóng góp cá nhân. AI không bịa quan sát hay quote: mọi quan sát và quote đều lấy từ video, có mốc thời gian.
 
 **Phần nhóm đã tự sửa hoặc bác bỏ:** ‹Nhóm điền sau khi rà lại›
 
